@@ -9,8 +9,7 @@ const longestWord = Math.max(...wordList.map((x) => { return x.length; }));
 
 // todo: filter out highly similar words
 // todo: keep an array of Word so I can identify hits (or just use the letters)
-// todo: something still wrong with placement...need better debug tools
-//    -- maybe if i put in a render method i can render attempts
+// todo: capture image of words for re-render
 
 const grid = new Grid(15);
 
@@ -26,6 +25,7 @@ if (appElement !== null) {
 }
 
 const can = document.getElementById('can') as HTMLCanvasElement;
+
 if (can !== null) {
   const ctx = can.getContext('2d');
   if (ctx !== null) {
@@ -36,6 +36,72 @@ if (can !== null) {
       ctx.textBaseline = 'top';
       ctx.fillText(wordList[i], 5 + can.height, 5 + i * fs);
     }
+
+    const img = ctx.getImageData(0, 0, can.width, can.height);
+
+    const mouseLocation = { x: 0, y: 0 };
+    const mouseState = { pressed: false, initX: 0, initY: 0 };
+    can.addEventListener('mousemove', (event) => {
+      mouseLocation.x = event.clientX;
+      mouseLocation.y = event.clientY;
+    });
+    can.addEventListener('mousedown', (event) => {
+      mouseState.pressed = true;
+      const { x, y } = grid.findNearestCenter(event.clientX, event.clientY);
+      mouseState.initX = x;
+      mouseState.initY = y;
+    });
+    can.addEventListener('mouseup', () => {
+      mouseState.pressed = false;
+    });
+
+    const drawLoop = (): void => {
+      ctx.clearRect(0, 0, can.width, can.height);
+      ctx.putImageData(img, 0, 0);
+
+      // render mouse location with a circle
+      can.style.cursor = mouseLocation.x < can.height + 5 ? 'none' : '';
+      if (mouseState.pressed) {
+        // find nearest grid co-ordinate
+        ctx.strokeStyle = 'rgb(255,0,0,0.3)';
+        ctx.lineWidth = 20;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(mouseState.initX, mouseState.initY);
+        let { x, y } = grid.findNearestCenter(mouseLocation.x, mouseLocation.y);
+        const dx = x - mouseState.initX;
+        const dy = y - mouseState.initY;
+
+        const angle = Math.atan2(dy, dx);
+        const rangle = Math.PI / 4;
+        const rounded = Math.abs(Math.round(angle / rangle) * rangle);
+        const eps = 1e-5;
+
+        console.log(Math.abs(rounded) * 180 / Math.PI);
+        if (Math.abs(rounded) < eps || Math.abs(rounded - Math.PI) < eps) {
+          y = mouseState.initY;
+        } else if (Math.abs(rounded - Math.PI / 2) < eps) {
+          x = mouseState.initX;
+        } else {
+          // diagonal
+          const d = Math.min(Math.abs(dx), Math.abs(dy));
+          x = mouseState.initX + Math.sign(dx) * d;
+          y = mouseState.initY + Math.sign(dy) * d;
+        }
+
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      } else {
+        if (mouseLocation.x < can.height) {
+          ctx.fillStyle = 'rgb(255,0,0,0.3)';
+          ctx.beginPath();
+          ctx.arc(mouseLocation.x, mouseLocation.y, 10, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(drawLoop);
+    };
+    drawLoop();
   }
 }
 

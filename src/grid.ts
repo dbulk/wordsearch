@@ -1,6 +1,7 @@
 class Grid {
   size: number;
   data: string[][];
+  private fontSize: number = 10;
 
   constructor (size: number) {
     this.size = size;
@@ -41,12 +42,25 @@ class Grid {
     this.data.push(arr);
   }
 
-  render (ctx: CanvasRenderingContext2D, longestWord: number): number {
-    const fontSize = this.calculateFontSize(ctx);
-    ctx.font = `${fontSize}px monospace`;
+  findNearestCenter (x: number, y: number) {
+    x = Math.round((x + this.fontSize / 2) / this.fontSize);
+    y = Math.round((y + this.fontSize / 2) / this.fontSize);
+    x = Math.min(Math.max(x, 0), this.size);
+    y = Math.min(Math.max(y, 0), this.size);
+    
 
-    ctx.canvas.width = this.size * fontSize + (longestWord * fontSize) / 2;
-    ctx.canvas.height = this.size * fontSize;
+    return ({
+      x: x * this.fontSize - this.fontSize / 2,
+      y: y * this.fontSize - this.fontSize / 2
+    });
+  }
+
+  render (ctx: CanvasRenderingContext2D, longestWord: number): number {
+    this.fontSize = this.calculateFontSize(ctx);
+    ctx.font = `${this.fontSize}px monospace`;
+
+    ctx.canvas.width = this.size * this.fontSize + (longestWord * this.fontSize) / 2;
+    ctx.canvas.height = this.size * this.fontSize;
     ctx.canvas.style.width = ctx.canvas.width + 'px';
     ctx.canvas.style.height = ctx.canvas.height + 'px';
 
@@ -57,11 +71,11 @@ class Grid {
     for (let i = 0; i < this.size; i++) {
       for (let j = 0; j < this.size; j++) {
         const letter = this.hasValue(i, j) ? this.getValue(i, j) : '_';
-        ctx.fillText(letter, j * fontSize + fontSize / 2, i * fontSize + fontSize / 2);
+        ctx.fillText(letter, j * this.fontSize + this.fontSize / 2, i * this.fontSize + this.fontSize / 2);
       }
     }
     ctx.strokeRect(1.5, 1.5, ctx.canvas.height - 3, ctx.canvas.height - 3);
-    return fontSize;
+    return this.fontSize;
   }
 
   private calculateFontSize (ctx: CanvasRenderingContext2D): number {
