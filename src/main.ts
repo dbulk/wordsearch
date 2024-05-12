@@ -1,16 +1,18 @@
 import Grid from './grid.js';
-import Renderer from './renderer.js';
+// import Renderer from './renderer.js';
 import WordList from './wordlist.js';
 
 const appElement = document.getElementById('app');
-
 const grid = new Grid(15);
-
 const wordList = new WordList(grid);
 
-// todo: refactorS
+// todo: refactors -
+//   tuck stuff away in renderer,
+//   clean up mousestate etc.
 // todo: less cheap render of hit
-// todo: move the thing that shows the already hit words into a remake of the image, doesn't need to be done in the loop
+// todo: win screen with start over
+// todo: consider border around letters
+
 
 if (appElement !== null) {
   for (const word of wordList.words) {
@@ -27,9 +29,9 @@ const can = document.getElementById('can') as HTMLCanvasElement;
 if (can !== null) {
   const ctx = can.getContext('2d');
   if (ctx !== null) {
-    const renderer = new Renderer(ctx);
+    // const renderer = new Renderer(ctx);
 
-    const gridImage = grid.getImage();
+    let gridImage = grid.getImage(wordList);
     let listImage = wordList.getImage(grid.fontSize, gridImage.height);
 
     can.width = gridImage.width + listImage.width;
@@ -81,6 +83,7 @@ if (can !== null) {
         if (match) {
           w.found = true;
           listImage = wordList.getImage(grid.fontSize, gridImage.height);
+          gridImage = grid.getImage(wordList);
           return;
         }
       }
@@ -139,20 +142,6 @@ if (can !== null) {
         }
       }
 
-      for (const w of wordList.words) {
-        if (w.found) {
-          const p1 = grid.getXY(w.location);
-          const p2 = grid.getXY(w.endLocation);
-
-          ctx.strokeStyle = 'rgb(0,255,0,0.3)';
-          ctx.lineWidth = 15;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
-        }
-      }
       requestAnimationFrame(drawLoop);
     };
     drawLoop();

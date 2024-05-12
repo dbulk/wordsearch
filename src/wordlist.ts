@@ -26,7 +26,7 @@ class WordList {
     }
 
     ctx.font = `${fontSize}px monospace`;
-// first round for estimate
+    // first round for estimate
     let maxWidth = 0;
     for (const w of this.words) {
       const width = ctx.measureText(w.string).width;

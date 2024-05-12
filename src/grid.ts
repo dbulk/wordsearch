@@ -1,4 +1,5 @@
 import type { coordinate, location } from './types.js';
+import type WordList from './wordlist.js';
 
 class Grid {
   size: number;
@@ -65,7 +66,7 @@ class Grid {
     return ({ x: (loc.col + 0.5) * this.fontSize, y: (loc.row + 0.5) * this.fontSize });
   }
 
-  getImage (): ImageData {
+  getImage (wordList: WordList): ImageData {
     const can = document.createElement('canvas');
     const ctx = can.getContext('2d');
     if (ctx === null) {
@@ -91,6 +92,20 @@ class Grid {
     }
     ctx.strokeRect(1.5, 1.5, ctx.canvas.height - 3, ctx.canvas.height - 3);
 
+    for (const w of wordList.words) {
+      if (w.found) {
+        const p1 = this.getXY(w.location);
+        const p2 = this.getXY(w.endLocation);
+
+        ctx.strokeStyle = 'rgb(0,255,0,0.3)';
+        ctx.lineWidth = 15;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+    }
     return ctx.getImageData(0, 0, can.width, can.height);
   }
 
