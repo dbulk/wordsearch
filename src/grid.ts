@@ -1,3 +1,5 @@
+import type { coordinate, location } from './types.js';
+
 class Grid {
   size: number;
   data: string[][];
@@ -11,23 +13,23 @@ class Grid {
     }
   }
 
-  setValue (row: number, col: number, value: string): void {
-    this.data[row][col] = value;
+  setValue (loc: location, value: string): void {
+    this.data[loc.row][loc.col] = value;
   }
 
-  getValue (row: number, col: number): string {
-    return this.data[row][col];
+  getValue (loc: location): string {
+    return this.data[loc.row][loc.col];
   }
 
-  hasValue (row: number, col: number): boolean {
-    return this.data[row][col].length > 0;
+  hasValue (loc: location): boolean {
+    return this.data[loc.row][loc.col].length > 0;
   }
 
   fillUndefined (): void {
     for (let row = 0; row < this.size; ++row) {
       for (let col = 0; col < this.size; ++col) {
-        if (!this.hasValue(row, col)) {
-          this.setValue(row, col, generateRandomLetter());
+        if (!this.hasValue({ row, col })) {
+          this.setValue({ row, col }, generateRandomLetter());
         }
       }
     }
@@ -42,9 +44,9 @@ class Grid {
     this.data.push(arr);
   }
 
-  findNearestCenter (x: number, y: number) {
-    x = Math.round((x + this.fontSize / 2) / this.fontSize);
-    y = Math.round((y + this.fontSize / 2) / this.fontSize);
+  findNearestCenter (pt: coordinate): coordinate {
+    let x = Math.round((pt.x + this.fontSize / 2) / this.fontSize);
+    let y = Math.round((pt.y + this.fontSize / 2) / this.fontSize);
     x = Math.min(Math.max(x, 0), this.size);
     y = Math.min(Math.max(y, 0), this.size);
 
@@ -54,12 +56,12 @@ class Grid {
     });
   }
 
-  getIndex (x: number, y: number) {
-    return ({ x: x / this.fontSize - 0.5, y: y / this.fontSize - 0.5 });
+  getIndex (pt: coordinate): coordinate {
+    return ({ x: pt.x / this.fontSize - 0.5, y: pt.y / this.fontSize - 0.5 });
   }
 
-  getXY (x: number, y: number) {
-    return ({ x: (x + 0.5) * this.fontSize, y: (y + 0.5) * this.fontSize });
+  getXY (loc: location): coordinate {
+    return ({ x: (loc.col + 0.5) * this.fontSize, y: (loc.row + 0.5) * this.fontSize });
   }
 
   render (ctx: CanvasRenderingContext2D, longestWord: number): number {
@@ -75,10 +77,10 @@ class Grid {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    for (let i = 0; i < this.size; i++) {
-      for (let j = 0; j < this.size; j++) {
-        const letter = this.hasValue(i, j) ? this.getValue(i, j) : '_';
-        ctx.fillText(letter, j * this.fontSize + this.fontSize / 2, i * this.fontSize + this.fontSize / 2);
+    for (let row = 0; row < this.size; row++) {
+      for (let col = 0; col < this.size; col++) {
+        const letter = this.hasValue({ row, col }) ? this.getValue({ row, col }) : '_';
+        ctx.fillText(letter, col * this.fontSize + this.fontSize / 2, row * this.fontSize + this.fontSize / 2);
       }
     }
     ctx.strokeRect(1.5, 1.5, ctx.canvas.height - 3, ctx.canvas.height - 3);

@@ -16,7 +16,7 @@ for (const wordString of wordList) {
 
 // todo: render crossouts
 // todo: refactorS
-// todo: less cheap render
+// todo: less cheap render of hit
 // todo: offscreen canvas for better performance of hit?
 
 if (appElement !== null) {
@@ -56,7 +56,7 @@ if (can !== null) {
       }
       mouseState.pressed = true;
 
-      const { x, y } = grid.findNearestCenter(event.clientX, event.clientY);
+      const { x, y } = grid.findNearestCenter({ x: event.clientX, y: event.clientY });
       mouseState.initX = x;
       mouseState.initY = y;
     });
@@ -64,8 +64,8 @@ if (can !== null) {
       // test letters for a word
       mouseState.pressed = false;
 
-      const p1 = grid.getIndex(mouseState.initX, mouseState.initY);
-      const p2 = grid.getIndex(mouseState.finalX, mouseState.finalY);
+      const p1 = grid.getIndex({ x: mouseState.initX, y: mouseState.initY });
+      const p2 = grid.getIndex({ x: mouseState.finalX, y: mouseState.finalY });
       const dx = p2.x - p1.x;
       const dy = p2.y - p1.y;
 
@@ -77,7 +77,7 @@ if (can !== null) {
       for (let i = 0; i < nletters; i++) {
         const x = p1.x + dx * i / (nletters - 1);
         const y = p1.y + dy * i / (nletters - 1);
-        const letter = grid.getValue(y, x);
+        const letter = grid.getValue({ row: y, col: x });
         hitword += letter;
       }
       const hitwordR = hitword.split('').reverse().join('');
@@ -111,7 +111,7 @@ if (can !== null) {
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(mouseState.initX, mouseState.initY);
-        let { x, y } = grid.findNearestCenter(mouseLocation.x, mouseLocation.y);
+        let { x, y } = grid.findNearestCenter({ x: mouseLocation.x, y: mouseLocation.y });
         const dx = x - mouseState.initX;
         const dy = y - mouseState.initY;
 
@@ -145,16 +145,13 @@ if (can !== null) {
 
       for (const w of words) {
         if (w.found) {
-          const i1 = w.location;
-          const p1 = grid.getXY(i1.col, i1.row);
-          const i2 = w.endLocation;
-          const p2 = grid.getXY(i2.col, i2.row);
+          const p1 = grid.getXY(w.location);
+          const p2 = grid.getXY(w.endLocation);
 
           ctx.strokeStyle = 'rgb(0,255,0,0.3)';
           ctx.lineWidth = 15;
           ctx.lineCap = 'round';
           ctx.beginPath();
-          console.log(i1, i2, p1, p2);
           ctx.moveTo(p1.x, p1.y);
           ctx.lineTo(p2.x, p2.y);
           ctx.stroke();

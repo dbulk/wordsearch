@@ -1,15 +1,11 @@
 import type Grid from './grid.js';
+import type { location } from './types.js';
 
 enum Orientation {
   horizontal,
   vertical,
   diagDown,
   diagUp
-}
-
-interface location {
-  row: number
-  col: number
 }
 
 class Word {
@@ -91,7 +87,7 @@ class Word {
     for (let ind = 0; ind < this.length; ++ind) {
       const letter = this.string[this.isBackward ? (this.length - ind - 1) : ind];
 
-      if (this.grid.hasValue(loc.row, loc.col) && this.grid.getValue(loc.row, loc.col) !== letter) {
+      if (this.grid.hasValue(loc) && this.grid.getValue(loc) !== letter) {
         return false;
       }
       this.endLocation = { row: loc.row, col: loc.col };
@@ -118,7 +114,7 @@ class Word {
     const loc = { row: this.location.row, col: this.location.col };
     for (let ind = 0; ind < this.length; ++ind) {
       const letter = this.string[this.isBackward ? (this.length - ind - 1) : ind];
-      this.grid.setValue(loc.row, loc.col, letter);
+      this.grid.setValue(loc, letter);
       inc(loc);
     }
   }
