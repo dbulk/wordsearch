@@ -1,12 +1,10 @@
 import type { coordinate, location } from './types.js';
 import type WordList from './wordlist.js';
-// todo: privatize methods now private
 
 class Grid {
   size: number;
-  data: string[][];
+  private readonly data: string[][];
   fontSize: number = 10;
-  pixelWidth: number = 0;
 
   constructor (size: number) {
     this.size = size;
@@ -61,10 +59,6 @@ class Grid {
 
   getIndex (pt: coordinate): coordinate {
     return ({ x: pt.x / this.fontSize - 0.5, y: pt.y / this.fontSize - 0.5 });
-  }
-
-  getXY (loc: location): coordinate {
-    return ({ x: (loc.col + 0.5) * this.fontSize, y: (loc.row + 0.5) * this.fontSize });
   }
 
   getImage (wordList: WordList): ImageData {
@@ -125,6 +119,10 @@ class Grid {
       word += letter;
     }
     return word;
+  }
+
+  private getXY (loc: location): coordinate {
+    return ({ x: (loc.col + 0.5) * this.fontSize, y: (loc.row + 0.5) * this.fontSize });
   }
 
   private calculateFontSize (ctx: CanvasRenderingContext2D): number {

@@ -7,9 +7,6 @@ const appElement = document.getElementById('app');
 const grid = new Grid(15);
 const wordList = new WordList(grid);
 
-// todo: refactors -
-//   tuck stuff away in renderer,
-//   tuck stugg away in mousestate
 // todo: win screen with start over control
 // todo: consider border around letters
 
