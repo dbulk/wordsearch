@@ -1,26 +1,19 @@
-import Word from './word.js';
 import Grid from './grid.js';
+import Renderer from './renderer.js';
+import WordList from './wordlist.js';
 
 const appElement = document.getElementById('app');
-const bigWordList = ['PLOT', 'STAIRS', 'ERRORBAR', 'AREA', 'STACKEDPLOT', 'LOGLOG', 'SEMILOGX', 'SEMILOGY', 'FPLOT', 'FIMPLICIT', 'SCATTER', 'BUBBLECHART', 'SWARMCHART', 'SPY', 'HISTOGRAM', 'SCATTERHISTOGRAM', 'BOXCHART', 'SWARMCHART', 'PIECHART', 'DONUTCHART', 'WORDCLOUD', 'BUBBLECLOUD', 'HEATMAP', 'PARALLELPLOT', 'PLOTMATRIX', 'GEOPLOT', 'GEOSCATTER', 'GEOBUBBLE', 'BAR', 'BARH', 'PARETO', 'STEM', 'STAIRS', 'POLARPLOT', 'POLARHISTOGRAM', 'POLARSCATTER', 'POLARBUBBLECHART', 'COMPASS', 'FPOLARPLOT', 'CONTOUR', 'CONTOURF', 'CONTOURSLICE', 'FCONTOUR', 'QUIVER', 'FEATHER', 'SURF', 'SURFC', 'SURFL', 'RIBBON', 'PCOLOR', 'FSURF', 'MESH', 'MESHC', 'MESHZ', 'WATERFALL', 'FMESH', 'STREAMLINE', 'STREAMSLICE', 'STREAMPARTICLES', 'STREAMRIBBON', 'STREAMTUBE', 'CONEPLOT', 'SLICE', 'ANIMATEDLINE', 'COMET', 'IMAGE', 'IMAGESC'];
-const numWords = 15;
-const wordList = selectRandomWords(bigWordList, numWords);
-const longestWord = Math.max(...wordList.map((x) => { return x.length; }));
 
 const grid = new Grid(15);
-wordList.sort();
-const words: Word[] = [];
-for (const wordString of wordList) {
-  words.push(new Word(grid, wordString));
-}
 
-// todo: render crossouts
+const wordList = new WordList(grid);
+
 // todo: refactorS
 // todo: less cheap render of hit
-// todo: offscreen canvas for better performance of hit?
+// todo: move the thing that shows the already hit words into a remake of the image, doesn't need to be done in the loop
 
 if (appElement !== null) {
-  for (const word of words) {
+  for (const word of wordList.words) {
     word.findLocation();
     word.placeWord();
   }
@@ -34,15 +27,16 @@ const can = document.getElementById('can') as HTMLCanvasElement;
 if (can !== null) {
   const ctx = can.getContext('2d');
   if (ctx !== null) {
-    const fs = grid.render(ctx, longestWord);
+    const renderer = new Renderer(ctx);
 
-    for (let i = 0; i < numWords; i++) {
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText(wordList[i], 5 + can.height, 5 + i * fs);
-    }
+    const gridImage = grid.getImage();
+    let listImage = wordList.getImage(grid.fontSize, gridImage.height);
 
-    const img = ctx.getImageData(0, 0, can.width, can.height);
+    can.width = gridImage.width + listImage.width;
+    can.height = gridImage.height;
+    ctx.canvas.style.width = can.width + 'px';
+    ctx.canvas.style.height = can.height + 'px';
+
     const mouseLocation = { x: -1000, y: -1000 };
     const mouseState = { pressed: false, initX: 0, initY: 0, finalX: 0, finalY: 0, showSpecialCursor: true };
 
@@ -82,10 +76,11 @@ if (can !== null) {
       }
       const hitwordR = hitword.split('').reverse().join('');
       // search for match
-      for (const w of words) {
+      for (const w of wordList.words) {
         const match = !w.found && (hitword === w.string || hitwordR === w.string);
         if (match) {
           w.found = true;
+          listImage = wordList.getImage(grid.fontSize, gridImage.height);
           return;
         }
       }
@@ -100,7 +95,8 @@ if (can !== null) {
 
     const drawLoop = (): void => {
       ctx.clearRect(0, 0, can.width, can.height);
-      ctx.putImageData(img, 0, 0);
+      ctx.putImageData(gridImage, 0, 0);
+      ctx.putImageData(listImage, gridImage.width, 0);
 
       // render mouse location with a circle
       can.style.cursor = mouseLocation.x < can.height + 5 ? 'none' : '';
@@ -143,7 +139,7 @@ if (can !== null) {
         }
       }
 
-      for (const w of words) {
+      for (const w of wordList.words) {
         if (w.found) {
           const p1 = grid.getXY(w.location);
           const p2 = grid.getXY(w.endLocation);
@@ -161,36 +157,4 @@ if (can !== null) {
     };
     drawLoop();
   }
-}
-
-function selectRandomWords (wordArray: string [], numberOfWords: number): string [] {
-  const selectedWords: string[] = [];
-  const selectedIndices = new Set();
-
-  // Ensure numberOfWords is not greater than the array length
-  numberOfWords = Math.min(numberOfWords, wordArray.length);
-
-  const isSubstringMatch = (testword: string): boolean => {
-    for (const w of selectedWords) {
-      if (w.includes(testword) || testword.includes(w)) {
-        return true;
-      }
-    }
-    return false;
-  };
-  // Select words without replacement
-  while (selectedWords.length < numberOfWords) {
-    const randomIndex = Math.floor(Math.random() * wordArray.length);
-    if (!selectedIndices.has(randomIndex)) {
-      const thisword = wordArray[randomIndex];
-      // check for other words that are partial matches
-      if (isSubstringMatch(thisword)) {
-        continue;
-      }
-      selectedIndices.add(randomIndex);
-      selectedWords.push(wordArray[randomIndex]);
-    }
-  }
-
-  return selectedWords;
 }

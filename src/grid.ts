@@ -3,7 +3,8 @@ import type { coordinate, location } from './types.js';
 class Grid {
   size: number;
   data: string[][];
-  private fontSize: number = 10;
+  fontSize: number = 10;
+  pixelWidth: number = 0;
 
   constructor (size: number) {
     this.size = size;
@@ -64,11 +65,16 @@ class Grid {
     return ({ x: (loc.col + 0.5) * this.fontSize, y: (loc.row + 0.5) * this.fontSize });
   }
 
-  render (ctx: CanvasRenderingContext2D, longestWord: number): number {
+  getImage (): ImageData {
+    const can = document.createElement('canvas');
+    const ctx = can.getContext('2d');
+    if (ctx === null) {
+      return new ImageData(0, 0);
+    }
+
     this.fontSize = this.calculateFontSize(ctx);
     ctx.font = `${this.fontSize}px monospace`;
-
-    ctx.canvas.width = this.size * this.fontSize + (longestWord * this.fontSize) / 2;
+    ctx.canvas.width = this.size * this.fontSize;
     ctx.canvas.height = this.size * this.fontSize;
     ctx.canvas.style.width = ctx.canvas.width + 'px';
     ctx.canvas.style.height = ctx.canvas.height + 'px';
@@ -84,7 +90,8 @@ class Grid {
       }
     }
     ctx.strokeRect(1.5, 1.5, ctx.canvas.height - 3, ctx.canvas.height - 3);
-    return this.fontSize;
+
+    return ctx.getImageData(0, 0, can.width, can.height);
   }
 
   private calculateFontSize (ctx: CanvasRenderingContext2D): number {
