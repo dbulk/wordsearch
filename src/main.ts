@@ -14,7 +14,9 @@ for (const wordString of wordList) {
   words.push(new Word(grid, wordString));
 }
 
-// todo: check for found words
+// todo: render hit words circles
+// todo: render crossouts
+// todo: refactorS
 
 if (appElement !== null) {
   for (const word of words) {
@@ -48,7 +50,11 @@ if (can !== null) {
       mouseLocation.y = event.clientY;
     });
     can.addEventListener('mousedown', (event) => {
+      if (event.clientX - 5 > can.height || event.clientY - 5 > can.height) {
+        return;
+      }
       mouseState.pressed = true;
+
       const { x, y } = grid.findNearestCenter(event.clientX, event.clientY);
       mouseState.initX = x;
       mouseState.initY = y;
