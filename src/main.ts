@@ -9,7 +9,7 @@ const longestWord = Math.max(...wordList.map((x) => { return x.length; }));
 
 const grid = new Grid(15);
 wordList.sort();
-const words = [];
+const words: Word[] = [];
 for (const wordString of wordList) {
   words.push(new Word(grid, wordString));
 }
@@ -41,7 +41,7 @@ if (can !== null) {
 
     const img = ctx.getImageData(0, 0, can.width, can.height);
     const mouseLocation = { x: -1000, y: -1000 };
-    const mouseState = { pressed: false, initX: 0, initY: 0, showSpecialCursor: true };
+    const mouseState = { pressed: false, initX: 0, initY: 0, finalX: 0, finalY: 0, showSpecialCursor: true };
 
     can.addEventListener('mousemove', (event) => {
       mouseLocation.x = event.clientX;
@@ -56,6 +56,33 @@ if (can !== null) {
     window.addEventListener('mouseup', () => {
       // test letters for a word
       mouseState.pressed = false;
+
+      const p1 = grid.getIndex(mouseState.initX, mouseState.initY);
+      const p2 = grid.getIndex(mouseState.finalX, mouseState.finalY);
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+
+      const nletters = Math.max(Math.abs(dx), Math.abs(dy)) + 1;
+      if (nletters === 1) {
+        return;
+      }
+      let hitword = '';
+      for (let i = 0; i < nletters; i++) {
+        const x = p1.x + dx * i / (nletters - 1);
+        const y = p1.y + dy * i / (nletters - 1);
+        const letter = grid.getValue(y, x);
+        hitword += letter;
+      }
+      const hitwordR = hitword.split('').reverse().join('');
+      // search for match
+      for (const w of words) {
+        const match = !w.found && (hitword === w.string || hitwordR === w.string);
+        if (match) {
+          console.log(w.string);
+          w.found = true;
+          return;
+        }
+      }
     });
     can.addEventListener('mouseleave', () => {
       mouseState.showSpecialCursor = false;
@@ -96,6 +123,8 @@ if (can !== null) {
           x = mouseState.initX + Math.sign(dx) * d;
           y = mouseState.initY + Math.sign(dy) * d;
         }
+        mouseState.finalX = x;
+        mouseState.finalY = y;
         ctx.lineTo(x, y);
         ctx.stroke();
       } else {

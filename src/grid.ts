@@ -47,12 +47,15 @@ class Grid {
     y = Math.round((y + this.fontSize / 2) / this.fontSize);
     x = Math.min(Math.max(x, 0), this.size);
     y = Math.min(Math.max(y, 0), this.size);
-    
 
     return ({
       x: x * this.fontSize - this.fontSize / 2,
       y: y * this.fontSize - this.fontSize / 2
     });
+  }
+
+  getIndex (x: number, y: number) {
+    return ({ x: x / this.fontSize - 0.5, y: y / this.fontSize - 0.5});
   }
 
   render (ctx: CanvasRenderingContext2D, longestWord: number): number {
