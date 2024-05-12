@@ -78,6 +78,16 @@ class WordList {
     }
     return false;
   }
+
+  getNumberOfRemainingWords (): number {
+    let n = 0;
+    for (const w of this.words) {
+      if (!w.found) {
+        n++;
+      }
+    }
+    return n;
+  }
 }
 function selectRandomWords (wordArray: string [], numberOfWords: number): string [] {
   const selectedWords: string[] = [];

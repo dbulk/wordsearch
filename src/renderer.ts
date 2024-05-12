@@ -13,6 +13,7 @@ class Renderer {
   private readonly wordList: WordList;
   private gridImage!: ImageData;
   private listImage!: ImageData;
+  private wordsRemaining: number = NaN;
 
   constructor (ctx: CanvasRenderingContext2D, grid: Grid, wordList: WordList) {
     this.ctx = ctx;
@@ -28,6 +29,7 @@ class Renderer {
   update (): void {
     this.gridImage = this.grid.getImage(this.wordList);
     this.listImage = this.wordList.getImage(this.grid.fontSize, this.gridImage.height);
+    this.wordsRemaining = this.wordList.getNumberOfRemainingWords();
   }
 
   gridSize (): coordinate {
@@ -81,7 +83,11 @@ class Renderer {
         }
       }
 
-      requestAnimationFrame(drawLoop);
+      if (this.wordsRemaining === 0) {
+        // show win screen
+      } else {
+        requestAnimationFrame(drawLoop);
+      }
     };
     drawLoop();
   }
