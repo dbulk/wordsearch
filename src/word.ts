@@ -21,7 +21,8 @@ class Word {
   private maxRow: number = 0;
   private maxColumn: number = 0;
   private readonly length: number;
-  private location: location = { row: -1, col: -1 };
+  location: location = { row: -1, col: -1 };
+  endLocation: location = { row: -1, col: -1 };
 
   constructor (grid: Grid, string: string) {
     this.string = string;
@@ -93,6 +94,7 @@ class Word {
       if (this.grid.hasValue(loc.row, loc.col) && this.grid.getValue(loc.row, loc.col) !== letter) {
         return false;
       }
+      this.endLocation = { row: loc.row, col: loc.col };
       inc(loc);
     }
     return true;

@@ -14,9 +14,10 @@ for (const wordString of wordList) {
   words.push(new Word(grid, wordString));
 }
 
-// todo: render hit words circles
 // todo: render crossouts
 // todo: refactorS
+// todo: less cheap render
+// todo: offscreen canvas for better performance of hit?
 
 if (appElement !== null) {
   for (const word of words) {
@@ -84,7 +85,6 @@ if (can !== null) {
       for (const w of words) {
         const match = !w.found && (hitword === w.string || hitwordR === w.string);
         if (match) {
-          console.log(w.string);
           w.found = true;
           return;
         }
@@ -106,7 +106,7 @@ if (can !== null) {
       can.style.cursor = mouseLocation.x < can.height + 5 ? 'none' : '';
       if (mouseState.pressed) {
         // find nearest grid co-ordinate
-        ctx.strokeStyle = 'rgb(255,0,0,0.3)';
+        ctx.strokeStyle = 'rgb(0,0,0,0.3)';
         ctx.lineWidth = 20;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -136,10 +136,28 @@ if (can !== null) {
       } else {
         if (mouseLocation.x < can.height + 5 && mouseState.showSpecialCursor) {
           // mouse cursor
-          ctx.fillStyle = 'rgb(255,0,0,0.3)';
+          ctx.fillStyle = 'rgb(0,0,0,0.3)';
           ctx.beginPath();
           ctx.arc(mouseLocation.x, mouseLocation.y, 10, 0, 2 * Math.PI);
           ctx.fill();
+        }
+      }
+
+      for (const w of words) {
+        if (w.found) {
+          const i1 = w.location;
+          const p1 = grid.getXY(i1.col, i1.row);
+          const i2 = w.endLocation;
+          const p2 = grid.getXY(i2.col, i2.row);
+
+          ctx.strokeStyle = 'rgb(0,255,0,0.3)';
+          ctx.lineWidth = 15;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          console.log(i1, i2, p1, p2);
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
         }
       }
       requestAnimationFrame(drawLoop);

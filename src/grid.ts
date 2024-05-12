@@ -55,7 +55,11 @@ class Grid {
   }
 
   getIndex (x: number, y: number) {
-    return ({ x: x / this.fontSize - 0.5, y: y / this.fontSize - 0.5});
+    return ({ x: x / this.fontSize - 0.5, y: y / this.fontSize - 0.5 });
+  }
+
+  getXY (x: number, y: number) {
+    return ({ x: (x + 0.5) * this.fontSize, y: (y + 0.5) * this.fontSize });
   }
 
   render (ctx: CanvasRenderingContext2D, longestWord: number): number {
