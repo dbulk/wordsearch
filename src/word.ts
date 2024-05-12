@@ -15,6 +15,7 @@ interface location {
 class Word {
   string: string;
   grid: Grid;
+  found: boolean = false;
   private orientation: Orientation = Orientation.horizontal;
   private isBackward: boolean = false;
   private maxRow: number = 0;

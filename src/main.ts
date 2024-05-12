@@ -7,15 +7,18 @@ const numWords = 15;
 const wordList = selectRandomWords(bigWordList, numWords);
 const longestWord = Math.max(...wordList.map((x) => { return x.length; }));
 
+const grid = new Grid(15);
+wordList.sort();
+const words = [];
+for (const wordString of wordList) {
+  words.push(new Word(grid, wordString));
+}
+
 // todo: filter out highly similar words
-// todo: keep an array of Word so I can identify hits (or just use the letters)
 // todo: capture image of words for re-render
 
-const grid = new Grid(15);
-
 if (appElement !== null) {
-  for (const wordString of wordList) {
-    const word = new Word(grid, wordString);
+  for (const word of words) {
     word.findLocation();
     word.placeWord();
   }
@@ -38,9 +41,9 @@ if (can !== null) {
     }
 
     const img = ctx.getImageData(0, 0, can.width, can.height);
-
     const mouseLocation = { x: 0, y: 0 };
-    const mouseState = { pressed: false, initX: 0, initY: 0 };
+    const mouseState = { pressed: false, initX: 0, initY: 0, showSpecialCursor: true };
+
     can.addEventListener('mousemove', (event) => {
       mouseLocation.x = event.clientX;
       mouseLocation.y = event.clientY;
@@ -51,8 +54,16 @@ if (can !== null) {
       mouseState.initX = x;
       mouseState.initY = y;
     });
-    can.addEventListener('mouseup', () => {
+    window.addEventListener('mouseup', () => {
+      // test letters for a word
       mouseState.pressed = false;
+    });
+    can.addEventListener('mouseleave', () => {
+      mouseState.showSpecialCursor = false;
+    });
+
+    can.addEventListener('mouseenter', () => {
+      mouseState.showSpecialCursor = true;
     });
 
     const drawLoop = (): void => {
@@ -77,22 +88,20 @@ if (can !== null) {
         const rounded = Math.abs(Math.round(angle / rangle) * rangle);
         const eps = 1e-5;
 
-        console.log(Math.abs(rounded) * 180 / Math.PI);
         if (Math.abs(rounded) < eps || Math.abs(rounded - Math.PI) < eps) {
           y = mouseState.initY;
         } else if (Math.abs(rounded - Math.PI / 2) < eps) {
           x = mouseState.initX;
         } else {
-          // diagonal
           const d = Math.min(Math.abs(dx), Math.abs(dy));
           x = mouseState.initX + Math.sign(dx) * d;
           y = mouseState.initY + Math.sign(dy) * d;
         }
-
         ctx.lineTo(x, y);
         ctx.stroke();
       } else {
-        if (mouseLocation.x < can.height) {
+        if (mouseLocation.x < can.height + 5 && mouseState.showSpecialCursor) {
+          // mouse cursor
           ctx.fillStyle = 'rgb(255,0,0,0.3)';
           ctx.beginPath();
           ctx.arc(mouseLocation.x, mouseLocation.y, 10, 0, 2 * Math.PI);
