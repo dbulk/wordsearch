@@ -25,15 +25,13 @@ class MouseState {
   }
 
   private addListeners (): void {
-    // todo: put these in methods and clean
-    // mousemove updates co-ordinate
     this.canvas.addEventListener('mousemove', (event) => {
       this.mouseCoordinate.x = event.clientX;
       this.mouseCoordinate.y = event.clientY;
     });
 
     this.canvas.addEventListener('mousedown', (event) => {
-      if (event.clientX - 5 > this.gridSize.x || event.clientY - 5 > this.gridSize.y) {
+      if (!this.isMouseOverGrid()) {
         return;
       }
       this.pressed = true;
@@ -41,34 +39,12 @@ class MouseState {
     });
 
     window.addEventListener('mouseup', () => {
-      // test letters for a word
       this.pressed = false;
-
       const p1 = this.grid.getIndex(this.startCoordinate);
       const p2 = this.grid.getIndex(this.endCoordinate);
-      const dx = p2.x - p1.x;
-      const dy = p2.y - p1.y;
-
-      const nletters = Math.max(Math.abs(dx), Math.abs(dy)) + 1;
-      if (nletters === 1) {
-        return;
-      }
-      let hitword = '';
-      for (let i = 0; i < nletters; i++) {
-        const x = p1.x + dx * i / (nletters - 1);
-        const y = p1.y + dy * i / (nletters - 1);
-        const letter = this.grid.getValue({ row: y, col: x });
-        hitword += letter;
-      }
-      const hitwordR = hitword.split('').reverse().join('');
-      // search for match
-      for (const w of this.wordList.words) {
-        const match = !w.found && (hitword === w.string || hitwordR === w.string);
-        if (match) {
-          w.found = true;
-          this.renderer.update();
-          return;
-        }
+      const hitword = this.grid.getLettersFromSelection(p1, p2);
+      if (this.wordList.detectMatch(hitword)) {
+        this.renderer.update();
       }
     });
 

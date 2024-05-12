@@ -62,6 +62,22 @@ class WordList {
     }
     return ctx.getImageData(0, 0, can.width, can.height);
   }
+
+  detectMatch (word: string): boolean {
+    if (word.length === 0) {
+      return false;
+    }
+    const rword = word.split('').reverse().join('');
+    // search for match
+    for (const w of this.words) {
+      const match = !w.found && (word === w.string || rword === w.string);
+      if (match) {
+        w.found = true;
+        return true;
+      }
+    }
+    return false;
+  }
 }
 function selectRandomWords (wordArray: string [], numberOfWords: number): string [] {
   const selectedWords: string[] = [];

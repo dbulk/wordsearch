@@ -24,13 +24,11 @@ if (appElement !== null) {
 }
 
 const can = document.getElementById('can') as HTMLCanvasElement;
-
 if (can !== null) {
   const ctx = can.getContext('2d');
   if (ctx !== null) {
     const renderer = new Renderer(ctx, grid, wordList);
     const mousestate = new MouseState(can, grid, wordList, renderer);
-
     renderer.draw(mousestate);
   }
 }

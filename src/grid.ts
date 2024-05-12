@@ -1,5 +1,6 @@
 import type { coordinate, location } from './types.js';
 import type WordList from './wordlist.js';
+// todo: privatize methods now private
 
 class Grid {
   size: number;
@@ -107,6 +108,23 @@ class Grid {
       }
     }
     return ctx.getImageData(0, 0, can.width, can.height);
+  }
+
+  getLettersFromSelection (p1: coordinate, p2: coordinate): string {
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const nletters = Math.max(Math.abs(dx), Math.abs(dy)) + 1;
+    if (nletters === 1) {
+      return '';
+    }
+    let word = '';
+    for (let i = 0; i < nletters; i++) {
+      const x = p1.x + dx * i / (nletters - 1);
+      const y = p1.y + dy * i / (nletters - 1);
+      const letter = this.getValue({ row: y, col: x });
+      word += letter;
+    }
+    return word;
   }
 
   private calculateFontSize (ctx: CanvasRenderingContext2D): number {
