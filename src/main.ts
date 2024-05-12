@@ -14,8 +14,7 @@ for (const wordString of wordList) {
   words.push(new Word(grid, wordString));
 }
 
-// todo: filter out highly similar words
-// todo: capture image of words for re-render
+// todo: check for found words
 
 if (appElement !== null) {
   for (const word of words) {
@@ -41,7 +40,7 @@ if (can !== null) {
     }
 
     const img = ctx.getImageData(0, 0, can.width, can.height);
-    const mouseLocation = { x: 0, y: 0 };
+    const mouseLocation = { x: -1000, y: -1000 };
     const mouseState = { pressed: false, initX: 0, initY: 0, showSpecialCursor: true };
 
     can.addEventListener('mousemove', (event) => {
@@ -115,16 +114,29 @@ if (can !== null) {
 }
 
 function selectRandomWords (wordArray: string [], numberOfWords: number): string [] {
-  const selectedWords = [];
+  const selectedWords: string[] = [];
   const selectedIndices = new Set();
 
   // Ensure numberOfWords is not greater than the array length
   numberOfWords = Math.min(numberOfWords, wordArray.length);
 
+  const isSubstringMatch = (testword: string): boolean => {
+    for (const w of selectedWords) {
+      if (w.includes(testword) || testword.includes(w)) {
+        return true;
+      }
+    }
+    return false;
+  };
   // Select words without replacement
-  while (selectedIndices.size < numberOfWords) {
+  while (selectedWords.length < numberOfWords) {
     const randomIndex = Math.floor(Math.random() * wordArray.length);
     if (!selectedIndices.has(randomIndex)) {
+      const thisword = wordArray[randomIndex];
+      // check for other words that are partial matches
+      if (isSubstringMatch(thisword)) {
+        continue;
+      }
       selectedIndices.add(randomIndex);
       selectedWords.push(wordArray[randomIndex]);
     }
