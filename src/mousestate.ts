@@ -26,8 +26,8 @@ class MouseState {
 
   private addListeners (): void {
     this.canvas.addEventListener('mousemove', (event) => {
-      this.mouseCoordinate.x = event.clientX;
-      this.mouseCoordinate.y = event.clientY;
+      this.mouseCoordinate.x = event.offsetX;
+      this.mouseCoordinate.y = event.offsetY;
     });
 
     this.canvas.addEventListener('mousedown', (event) => {
@@ -35,7 +35,7 @@ class MouseState {
         return;
       }
       this.pressed = true;
-      this.startCoordinate = this.grid.findNearestCenter({ x: event.clientX, y: event.clientY });
+      this.startCoordinate = this.grid.findNearestCenter({ x: event.offsetX, y: event.offsetY });
     });
 
     window.addEventListener('mouseup', () => {

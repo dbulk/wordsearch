@@ -4,6 +4,11 @@ export default defineConfig({
   root: './src',
   build: {
     outDir: '../dist',
-    minify: true
+    minify: true,
+    rollupOptions: {
+      output: {
+        entryFileNames: 'wordsearch.js'
+      }
+    }
   },
 });

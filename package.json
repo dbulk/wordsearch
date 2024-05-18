@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "tsc -w & vite"
+    "start": "tsc -w & vite",
+    "build": "tsc & vite build"
   },
   "type": "module",
   "keywords": [],

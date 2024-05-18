@@ -47,7 +47,7 @@ class Renderer {
       if (mouseState.pressed) {
         // find nearest grid co-ordinate
         this.ctx.strokeStyle = 'rgb(0,0,0,0.3)';
-        this.ctx.lineWidth = 20;
+        this.ctx.lineWidth = 30;
         this.ctx.lineCap = 'round';
         this.ctx.beginPath();
         this.ctx.moveTo(mouseState.startCoordinate.x, mouseState.startCoordinate.y);

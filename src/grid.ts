@@ -69,7 +69,7 @@ class Grid {
     }
 
     this.fontSize = this.calculateFontSize(ctx);
-    ctx.font = `${this.fontSize}px monospace`;
+
     ctx.canvas.width = this.size * this.fontSize;
     ctx.canvas.height = this.size * this.fontSize;
     ctx.canvas.style.width = ctx.canvas.width + 'px';
@@ -78,6 +78,7 @@ class Grid {
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.font = `${this.fontSize * 0.8}px sans-serif`;
 
     for (let row = 0; row < this.size; row++) {
       for (let col = 0; col < this.size; col++) {
@@ -93,7 +94,7 @@ class Grid {
         const p2 = this.getXY(w.endLocation);
 
         ctx.strokeStyle = 'rgb(0,255,0,0.3)';
-        ctx.lineWidth = 15;
+        ctx.lineWidth = 22;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
@@ -130,7 +131,7 @@ class Grid {
     const sampleWidth = ctx.measureText(sampleChar).width;
     const maxWidth = ctx.canvas.width / this.size;
     const maxHeight = ctx.canvas.height / this.size;
-    return Math.min(maxWidth, maxHeight, sampleWidth) * 3;
+    return Math.min(maxWidth, maxHeight, sampleWidth) * 5;
   }
 }
 const generateRandomLetter = (): string => {
