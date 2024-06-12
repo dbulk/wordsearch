@@ -38,6 +38,36 @@ class MouseState {
       this.startCoordinate = this.grid.findNearestCenter({ x: event.offsetX, y: event.offsetY });
     });
 
+    this.canvas.addEventListener('touchstart', (event) => {
+      if (event.touches.length === 1) {
+        const e = event.touches[0];
+        const x = e.clientX - this.canvas.offsetLeft;
+        const y = e.clientY - this.canvas.offsetTop;
+        this.mouseCoordinate.x = x;
+        this.mouseCoordinate.y = y;
+        this.startCoordinate = this.grid.findNearestCenter({ x, y });
+        this.pressed = true;
+      }
+    });
+
+    this.canvas.addEventListener('touchmove', (event) => {
+      if (event.touches.length === 1) {
+        const e = event.touches[0];
+        this.mouseCoordinate.x = e.clientX - this.canvas.offsetLeft;
+        this.mouseCoordinate.y = e.clientY - this.canvas.offsetTop;
+      }
+    });
+
+    this.canvas.addEventListener('touchend', (event) => {
+      this.pressed = false;
+      const p1 = this.grid.getIndex(this.startCoordinate);
+      const p2 = this.grid.getIndex(this.endCoordinate);
+      const hitword = this.grid.getLettersFromSelection(p1, p2);
+      if (this.wordList.detectMatch(hitword)) {
+        this.renderer.update();
+      }
+    });
+
     window.addEventListener('mouseup', () => {
       this.pressed = false;
       const p1 = this.grid.getIndex(this.startCoordinate);

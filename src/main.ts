@@ -9,6 +9,7 @@ const wordList = new WordList(grid);
 
 // todo: win screen with start over control
 // todo: consider border around letters
+// todo: mobile friendly
 
 if (appElement !== null) {
   for (const word of wordList.words) {
@@ -19,6 +20,8 @@ if (appElement !== null) {
   const can = document.createElement('canvas');
   can.style.margin = 'auto';
   can.style.display = 'block';
+  can.style.touchAction = 'none';
+
   appElement.appendChild(can);
   const ctx = can.getContext('2d');
   if (ctx !== null) {
