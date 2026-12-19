@@ -1,9 +1,9 @@
 export default [
   'Dog', 'Donkey', 'Leopard', 'Rabbit', 'Pigeon', 'Dolphin', 'Eagle', 'Goat', 'Eel', 'Beagle',
   'Beaver', 'Badger', 'Hamster', 'Hawk', 'Jaguar', 'Lizard', 'Llama', 'Rhinoceros', 'Wombat',
-  'Sheep', 'Sloth', 'Racoon', 'Lynx', 'Lemur', 'Cow', 'Tiger', 'Cheetah', 'Turtle', 'Porcupine',
+  'Sheep', 'Sloth', 'Raccoon', 'Lynx', 'Lemur', 'Cow', 'Tiger', 'Cheetah', 'Turtle', 'Porcupine',
   'Albatross', 'Frog', 'Jackal', 'Goose', 'Gorilla', 'Orangutan', 'Giraffe', 'Cobra', 'Deer',
-  'Chihuahua', 'Koala', 'Chinchillas', 'Hedgehog', 'Bison', 'Meerkat', 'Owl', 'Mole', 'Mule', 'Rat',
+  'Chihuahua', 'Koala', 'Chinchilla', 'Hedgehog', 'Bison', 'Meerkat', 'Owl', 'Mole', 'Mule', 'Rat',
   'Cat', 'Lion', 'Bear', 'Tortoise', 'Hare', 'Crow', 'Whale', 'Ostrich', 'Emu', 'Chimpanzee',
   'Antelope', 'Chameleon', 'Kangaroo', 'Dodo', 'Zebra', 'Bull', 'Mouse', 'Vulture', 'Duck', 'Elk',
   'Baboon', 'Snake', 'Horse', 'Panther', 'Elephant', 'Crocodile', 'Hen', 'Fish', 'Alligator', 'Fox',
