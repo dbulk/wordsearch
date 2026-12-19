@@ -13,26 +13,30 @@ class WordSearch extends HTMLElement {
   private readonly status = el('p', { className: 'status', role: 'status' });
   private readonly board = new Board((start, end) => { this.select(start, end); });
   private readonly words = el('ul', { className: 'words', ariaLabel: 'Words to find' });
+  private readonly dialog = el('dialog', { ariaLabel: 'Puzzle finished' });
   private readonly items = new Map<Placement, HTMLLIElement>();
 
   constructor () {
     super();
     this.attachShadow({ mode: 'open' }).append(
       el('style', {}, styles),
-      el('header', {},
-        el('h1', {}, 'Word Search'),
-        this.picker('Topic', [RANDOM_TOPIC, ...Object.keys(topics)], 'topic'),
-        this.picker('Size', Object.keys(sizes), 'size'),
-        this.button('New Game', () => { this.newGame(); })
+      el('div', { className: 'page' },
+        el('header', {},
+          el('h1', {}, 'Word Search'),
+          this.picker('Topic', [RANDOM_TOPIC, ...Object.keys(topics)], 'topic'),
+          this.picker('Size', Object.keys(sizes), 'size'),
+          this.button('New Game', () => { this.newGame(); }, 'primary')
+        ),
+        this.status,
+        el('div', { className: 'game' }, this.board.element, this.words)
       ),
-      this.status,
-      el('div', { className: 'game' }, this.board.element, this.words)
+      this.dialog
     );
     this.newGame();
   }
 
-  private button (label: string, onClick: () => void): HTMLButtonElement {
-    const button = el('button', { type: 'button' }, label);
+  private button (label: string, onClick: () => void, className = ''): HTMLButtonElement {
+    const button = el('button', { type: 'button', className }, label);
     button.addEventListener('click', onClick);
     return button;
   }
@@ -66,10 +70,28 @@ class WordSearch extends HTMLElement {
   private select (start: Cell, end: Cell): void {
     const match = this.game.select(start, end);
     if (match !== null) {
-      this.board.markFound(match.start, match.end);
-      this.items.get(match)?.classList.add('found');
+      // Steps of the golden angle keep each color apart from the ones before it
+      const hue = String(Math.round(this.game.found.size * 137.5) % 360);
+      const item = this.items.get(match);
+      this.board.markFound(match.start, match.end, hue);
+      item?.classList.add('found');
+      item?.style.setProperty('--hue', hue);
       this.showStatus();
+      if (this.game.won) {
+        this.showWin();
+      }
     }
+  }
+
+  private showWin (): void {
+    const again = this.button('New Game', () => { this.dialog.close(); this.newGame(); }, 'primary');
+    this.dialog.replaceChildren(
+      el('h2', {}, 'You found them all!'),
+      el('p', {}, `${this.topic}, ${this.game.found.size} words`),
+      el('div', { className: 'actions' }, again, this.button('Close', () => { this.dialog.close(); }))
+    );
+    this.dialog.showModal();
+    again.focus();
   }
 
   private showStatus (): void {

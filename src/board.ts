@@ -27,8 +27,8 @@ export class Board {
     this.element.replaceChildren(this.lines, ...letters.flat().map((letter) => el('span', {}, letter)));
   }
 
-  markFound (start: Cell, end: Cell): void {
-    this.drawLine('found', start, end);
+  markFound (start: Cell, end: Cell, hue: string): void {
+    this.drawLine('found', start, end).style.setProperty('--hue', hue);
   }
 
   private drawLine (className: string, start: Cell, end: Cell): SVGLineElement {
