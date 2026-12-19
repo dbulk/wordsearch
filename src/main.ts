@@ -1,34 +1,103 @@
-import Grid from './grid.js';
-import MouseState from './mousestate.js';
-import Renderer from './renderer.js';
-import WordList from './wordlist.js';
+import { Board } from './board.ts';
+import { el } from './dom.ts';
+import { Game } from './game.ts';
+import { chooseTopic, loadOptions, RANDOM_TOPIC, saveOptions, sizes, type Options } from './options.ts';
+import { createPuzzle, pickWords, type Cell, type Placement } from './puzzle.ts';
+import styles from './styles.ts';
+import { topics } from './topics/index.ts';
 
-const appElement = document.getElementById('app');
-const grid = new Grid(15);
-const wordList = new WordList(grid);
+class WordSearch extends HTMLElement {
+  private game!: Game;
+  private topic = '';
+  private readonly options = loadOptions();
+  private readonly status = el('p', { className: 'status', role: 'status' });
+  private readonly board = new Board((start, end) => { this.select(start, end); });
+  private readonly words = el('ul', { className: 'words', ariaLabel: 'Words to find' });
+  private readonly dialog = el('dialog', { ariaLabel: 'Puzzle finished' });
+  private readonly items = new Map<Placement, HTMLLIElement>();
 
-// todo: win screen with start over control
-// todo: consider border around letters
-// todo: mobile friendly
-
-if (appElement !== null) {
-  for (const word of wordList.words) {
-    word.findLocation();
-    word.placeWord();
+  constructor () {
+    super();
+    this.attachShadow({ mode: 'open' }).append(
+      el('style', {}, styles),
+      el('div', { className: 'page' },
+        el('header', {},
+          el('h1', {}, 'Word Search'),
+          this.picker('Topic', [RANDOM_TOPIC, ...Object.keys(topics)], 'topic'),
+          this.picker('Size', Object.keys(sizes), 'size'),
+          this.button('New Game', () => { this.newGame(); }, 'primary')
+        ),
+        this.status,
+        el('div', { className: 'game' }, this.board.element, this.words)
+      ),
+      this.dialog
+    );
+    this.newGame();
   }
-  grid.fillUndefined();
-  const can = document.createElement('canvas');
-  can.style.margin = 'auto';
-  can.style.display = 'block';
-  can.style.touchAction = 'none';
 
-  appElement.appendChild(can);
-  const ctx = can.getContext('2d');
-  if (ctx !== null) {
-    const renderer = new Renderer(ctx, grid, wordList);
-    const mousestate = new MouseState(can, grid, wordList, renderer);
-    renderer.draw(mousestate);
+  private button (label: string, onClick: () => void, className = ''): HTMLButtonElement {
+    const button = el('button', { type: 'button', className }, label);
+    button.addEventListener('click', onClick);
+    return button;
   }
-} else {
-  console.error('Could not find element with id "app"');
+
+  private picker (label: string, choices: string[], option: keyof Options): HTMLLabelElement {
+    const select = el('select', {}, ...choices.map((choice) => el('option', {}, choice)));
+    select.value = this.options[option];
+    select.addEventListener('change', () => {
+      this.options[option] = select.value;
+      saveOptions(this.options);
+      this.newGame();
+    });
+    return el('label', {}, label, select);
+  }
+
+  private newGame (): void {
+    const { size, words } = sizes[this.options.size];
+    this.topic = chooseTopic(this.options, this.topic);
+    this.game = new Game(createPuzzle(pickWords(topics[this.topic], words, size), size));
+    this.board.show(this.game.puzzle);
+
+    this.items.clear();
+    for (const placement of this.game.puzzle.placements) {
+      this.items.set(placement, el('li', {}, placement.word));
+    }
+    const byName = [...this.items].sort(([a], [b]) => a.word.localeCompare(b.word));
+    this.words.replaceChildren(...byName.map(([, item]) => item));
+    this.showStatus();
+  }
+
+  private select (start: Cell, end: Cell): void {
+    const match = this.game.select(start, end);
+    if (match !== null) {
+      // Steps of the golden angle keep each color apart from the ones before it
+      const hue = String(Math.round(this.game.found.size * 137.5) % 360);
+      const item = this.items.get(match);
+      this.board.markFound(match.start, match.end, hue);
+      item?.classList.add('found');
+      item?.style.setProperty('--hue', hue);
+      this.showStatus();
+      if (this.game.won) {
+        this.showWin();
+      }
+    }
+  }
+
+  private showWin (): void {
+    const again = this.button('New Game', () => { this.dialog.close(); this.newGame(); }, 'primary');
+    this.dialog.replaceChildren(
+      el('h2', {}, 'You found them all!'),
+      el('p', {}, `${this.topic}, ${this.game.found.size} words`),
+      el('div', { className: 'actions' }, again, this.button('Close', () => { this.dialog.close(); }))
+    );
+    this.dialog.showModal();
+    again.focus();
+  }
+
+  private showStatus (): void {
+    const { found, puzzle } = this.game;
+    this.status.textContent = `${this.topic}: ${found.size} of ${puzzle.placements.length} found`;
+  }
 }
+
+customElements.define('word-search', WordSearch);
