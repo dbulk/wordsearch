@@ -7,7 +7,7 @@ export default [
   'Jostaberry', 'Jujube', 'Kiwano', 'Kiwifruit', 'Kumquat', 'Lanzones', 'Lemon', 'Lime',
   'Loganberry', 'Longan', 'Loquat', 'Lulo', 'Lychee', 'Mango', 'Mangosteen', 'Marionberry',
   'Medlar', 'Melon', 'Cantaloupe', 'Honeydew', 'Muskmelon', 'Watermelon', 'Mulberry', 'Nance',
-  'Nectarine', 'Orange', 'Clementine', 'Mandarine', 'Tangerine', 'Papaya', 'Passionfruit', 'Pawpaw',
+  'Nectarine', 'Orange', 'Clementine', 'Mandarin', 'Tangerine', 'Papaya', 'Passionfruit', 'Pawpaw',
   'Peach', 'Pear', 'Persimmon', 'Plantain', 'Plum', 'Prune', 'Pineapple', 'Pineberry', 'Plumcot',
   'Pomegranate', 'Pomelo', 'Quince', 'Raspberry', 'Salmonberry', 'Rambutan', 'Redcurrant', 'Salak',
   'Santol', 'Sapodilla', 'Sapote', 'Saquico', 'Sarguelas', 'Satsuma', 'Sloe', 'Soursop'
