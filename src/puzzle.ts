@@ -39,7 +39,10 @@ function shuffle<T> (items: readonly T[], random: Random): T[] {
   return result;
 }
 
-/** Picks words that fit the grid, none of them contained in another */
+const contains = (text: string, word: string): boolean =>
+  text.includes(word) || text.includes([...word].reverse().join(''));
+
+/** Picks words that fit the grid, none of them contained in another in either direction */
 export function pickWords (words: readonly string[], count: number, size: number, random: Random = Math.random): string[] {
   const picked: string[] = [];
   for (const word of shuffle(words, random)) {
@@ -47,7 +50,7 @@ export function pickWords (words: readonly string[], count: number, size: number
       break;
     }
     const letters = lettersOf(word);
-    const overlaps = picked.map(lettersOf).some((other) => other.includes(letters) || letters.includes(other));
+    const overlaps = picked.map(lettersOf).some((other) => contains(other, letters) || contains(letters, other));
     if (letters.length <= size && !overlaps) {
       picked.push(word);
     }
@@ -72,6 +75,25 @@ function placeWord (grid: string[][], word: string, random: Random): Placement |
   return null;
 }
 
+/** How many places a word can be read in the grid, in any direction */
+export function countInGrid (grid: readonly string[][], word: string): number {
+  const letters = [...lettersOf(word)];
+  const places = new Set<string>();
+  grid.forEach((line, row) => {
+    line.forEach((_, col) => {
+      const start = { row, col };
+      for (const direction of DIRECTIONS) {
+        if (letters.every((letter, i) => grid[row + direction.row * i]?.[col + direction.col * i] === letter)) {
+          // A palindrome reads both ways along the same cells, which is one place
+          const end = step(start, direction, letters.length - 1);
+          places.add([start, end].map((cell) => cell.row * grid.length + cell.col).sort((a, b) => a - b).join());
+        }
+      }
+    });
+  });
+  return places.size;
+}
+
 function tryPuzzle (words: readonly string[], size: number, random: Random): Puzzle | null {
   const grid = Array.from({ length: size }, () => Array<string>(size).fill(''));
   const placements: Placement[] = [];
@@ -84,10 +106,15 @@ function tryPuzzle (words: readonly string[], size: number, random: Random): Puz
   }
   const letters = grid.map((line) =>
     line.map((letter) => letter === '' ? ALPHABET[Math.floor(random() * ALPHABET.length)] : letter));
+  // Filler and crossing words can spell a word a second time. Finding that copy
+  // would have to count, but it isn't the one that was hidden.
+  if (words.some((word) => countInGrid(letters, word) > 1)) {
+    return null;
+  }
   return { size, letters, placements };
 }
 
-/** Hides the words in a grid, which grows if they can't be made to fit */
+/** Hides each word in exactly one place, in a grid that grows if they can't be made to fit */
 export function createPuzzle (words: readonly string[], size: number, random: Random = Math.random): Puzzle {
   for (let attempt = 1; ; attempt++) {
     const puzzle = tryPuzzle(words, size, random);
