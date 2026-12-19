@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createPuzzle, lettersOf, pickWords } from '../src/puzzle.ts';
+import { countInGrid, createPuzzle, lettersOf, pickWords } from '../src/puzzle.ts';
 import { topics } from '../src/topics/index.ts';
 import { seeded } from './random.ts';
 
@@ -13,6 +13,7 @@ test('picked words fit the grid and none contains another', () => {
   const picked = pickWords(['Melon', 'Watermelon', 'Fig', 'Passionfruit', 'fig'], 5, 10, seeded(1));
   assert.equal(picked.length, 2);
   assert.ok(!picked.includes('Passionfruit'));
+  assert.equal(pickWords(['Tar', 'Rat'], 2, 10, seeded(1)).length, 1); // the same word backwards
 });
 
 test('every word is where its placement says', () => {
@@ -28,6 +29,25 @@ test('every word is where its placement says', () => {
       assert.equal(found.join(''), lettersOf(word));
     }
     assert.ok(letters.flat().every((letter) => /^[A-Z]$/.test(letter)));
+  }
+});
+
+test('a word is counted once per place it can be read', () => {
+  const grid = ['CATX', 'AXXX', 'TXXX', 'ANNA'].map((line) => [...line]);
+  assert.equal(countInGrid(grid, 'CAT'), 2);
+  assert.equal(countInGrid(grid, 'ANNA'), 1); // the same cells either way
+  assert.equal(countInGrid(grid, 'DOG'), 0);
+});
+
+test('no word can be found in a second place', () => {
+  for (const [name, list] of Object.entries(topics)) {
+    for (let seed = 0; seed < 50; seed++) {
+      const random = seeded(seed);
+      const { letters, placements } = createPuzzle(pickWords(list, 15, 15, random), 15, random);
+      for (const { word } of placements) {
+        assert.equal(countInGrid(letters, word), 1, `${name}, seed ${seed}: ${word}`);
+      }
+    }
   }
 });
 
