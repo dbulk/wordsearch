@@ -9,6 +9,19 @@ test('only the letters of a word go in the grid', () => {
   assert.equal(lettersOf('São Tomé'), 'SAOTOME');
 });
 
+test('macrons are kept, however they were typed', () => {
+  assert.equal(lettersOf('Kākāpō'), 'KĀKĀPŌ');
+  assert.equal(lettersOf('Kākāpō'.normalize('NFD')), 'KĀKĀPŌ');
+  assert.equal([...lettersOf('Tūī')].length, 3);
+});
+
+test('filler has macrons only when the words do', () => {
+  const macrons = (words: string[]): number =>
+    createPuzzle(words, 15, seeded(1)).letters.flat().filter((letter) => /[ĀĒĪŌŪ]/.test(letter)).length;
+  assert.ok(macrons(['Tūī']) > 2);
+  assert.equal(macrons(['Weka']), 0);
+});
+
 test('picked words fit the grid and none contains another', () => {
   const picked = pickWords(['Melon', 'Watermelon', 'Fig', 'Passionfruit', 'fig'], 5, 10, seeded(1));
   assert.equal(picked.length, 2);

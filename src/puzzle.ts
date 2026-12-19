@@ -18,14 +18,18 @@ export interface Puzzle {
 type Random = () => number;
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const MACRON_VOWELS = 'ĀĒĪŌŪ';
 const DIRECTIONS = [-1, 0, 1]
   .flatMap((row) => [-1, 0, 1].map((col) => ({ row, col })))
   .filter(({ row, col }) => row !== 0 || col !== 0);
 const ATTEMPTS_PER_SIZE = 50;
 
-/** What a word looks like in the grid: "Guinea-Bissau" is GUINEABISSAU */
+/**
+ * What a word looks like in the grid: "Guinea-Bissau" is GUINEABISSAU. Accents go,
+ * except macrons, which make a different letter in te reo Māori: "Tūī" is TŪĪ.
+ */
 export const lettersOf = (word: string): string =>
-  word.normalize('NFD').toUpperCase().replace(/[^A-Z]/g, '');
+  word.normalize('NFD').toUpperCase().replace(/(?!\u0304)[^A-Z]/g, '').normalize('NFC');
 
 const step = (from: Cell, direction: Cell, steps: number): Cell =>
   ({ row: from.row + direction.row * steps, col: from.col + direction.col * steps });
@@ -104,8 +108,11 @@ function tryPuzzle (words: readonly string[], size: number, random: Random): Puz
     }
     placements.push(placement);
   }
+  // Macrons only in the hidden words would give them away
+  const hasMacrons = grid.flat().some((letter) => letter !== '' && MACRON_VOWELS.includes(letter));
+  const filler = hasMacrons ? ALPHABET + MACRON_VOWELS : ALPHABET;
   const letters = grid.map((line) =>
-    line.map((letter) => letter === '' ? ALPHABET[Math.floor(random() * ALPHABET.length)] : letter));
+    line.map((letter) => letter === '' ? filler[Math.floor(random() * filler.length)] : letter));
   // Filler and crossing words can spell a word a second time. Finding that copy
   // would have to count, but it isn't the one that was hidden.
   if (words.some((word) => countInGrid(letters, word) > 1)) {
