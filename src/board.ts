@@ -24,7 +24,7 @@ export class Board {
     // One unit per cell
     this.lines = svg('svg', { viewBox: `0 0 ${size} ${size}`, 'aria-hidden': 'true' });
     this.element.style.setProperty('--size', String(size));
-    this.element.replaceChildren(this.lines, ...letters.flat().map((letter) => el('span', {}, letter)));
+    this.element.replaceChildren(this.lines, ...letters.flat().map(letterCell));
   }
 
   markFound (start: Cell, end: Cell, hue: string): void {
@@ -75,6 +75,13 @@ export class Board {
       this.onSelect(start, end);
     }
   };
+}
+
+/** Leaves the letter for CSS to draw, as the browser's find would highlight it if it were text */
+function letterCell (letter: string): HTMLSpanElement {
+  const cell = el('span');
+  cell.dataset.letter = letter;
+  return cell;
 }
 
 function moveEnd (line: SVGLineElement, { row, col }: Cell): void {
