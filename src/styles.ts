@@ -75,6 +75,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #4b8fe2; outline
   line-height: 1;
   pointer-events: none;
 }
+.board span::before { content: attr(data-letter); }
 svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 line { stroke-width: .78; stroke-linecap: round; }
 line.found { stroke: hsl(var(--hue) 65% var(--mark)); opacity: .8; }
