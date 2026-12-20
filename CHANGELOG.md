@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Play by keyboard: arrows move around the grid, space or enter starts and ends a word, escape cancels
 - The browser's find no longer matches letters in the grid, which made it easy to spot where words start
 
 ## v0.0.1 - 2026-12-19
