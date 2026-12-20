@@ -1,6 +1,6 @@
 {
   "name": "wordsearch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -13,7 +13,7 @@
   "type": "module",
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
     "@types/node": "^20.11.28",
     "@typescript-eslint/eslint-plugin": "^7.7.0",

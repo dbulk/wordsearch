@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.1 - 2026-12-20
+
+- The release includes the license and a screenshot
+
 ## v0.1.0 - 2026-12-20
 
 - Play by keyboard: arrows move around the grid, space or enter starts and ends a word, escape cancels
