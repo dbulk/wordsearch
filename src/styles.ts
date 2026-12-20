@@ -42,7 +42,7 @@ button, select {
 }
 select { max-width: 100%; padding: 0 8px; }
 .primary { background: var(--accent); color: #fff; }
-button:focus-visible, select:focus-visible { outline: 3px solid #4b8fe2; outline-offset: 2px; }
+button:focus-visible, select:focus-visible, .board:focus-visible { outline: 3px solid #4b8fe2; outline-offset: 2px; }
 @media (hover: hover) { button:hover { filter: brightness(.93); } }
 
 .status { margin: 14px 0 10px; font-weight: 600; }
@@ -75,9 +75,12 @@ button:focus-visible, select:focus-visible { outline: 3px solid #4b8fe2; outline
   line-height: 1;
   pointer-events: none;
 }
+.board span::before { content: attr(data-letter); }
 svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 line { stroke-width: .78; stroke-linecap: round; }
 line.found { stroke: hsl(var(--hue) 65% var(--mark)); opacity: .8; }
+.cursor { display: none; fill: none; stroke: var(--accent); stroke-width: .08; }
+.board:focus-visible .cursor { display: inline; }
 line.selection { stroke: var(--accent); opacity: .4; }
 
 .words { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
