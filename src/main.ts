@@ -15,23 +15,32 @@ class WordSearch extends HTMLElement {
   private readonly words = el('ul', { className: 'words', ariaLabel: 'Words to find' });
   private readonly dialog = el('dialog', { ariaLabel: 'Puzzle finished' });
   private readonly items = new Map<Placement, HTMLLIElement>();
+  private readonly page = el('div', { className: 'page' });
 
   constructor () {
     super();
     this.attachShadow({ mode: 'open' }).append(
       el('style', {}, styles),
-      el('div', { className: 'page' },
-        el('header', {},
-          el('h1', {}, 'Word Search'),
-          this.picker('Topic', [RANDOM_TOPIC, ...Object.keys(topics)], 'topic'),
-          this.picker('Size', Object.keys(sizes), 'size'),
-          this.button('New Game', () => { this.newGame(); }, 'primary')
-        ),
-        this.status,
-        el('div', { className: 'game' }, this.board.element, this.words)
-      ),
+      this.page,
       this.dialog
     );
+    this.page.append(
+      el('header', {},
+        el('h1', {}, 'Word Search'),
+        this.picker('Topic', [RANDOM_TOPIC, ...Object.keys(topics)], 'topic'),
+        this.picker('Size', Object.keys(sizes), 'size'),
+        this.button('New Game', () => { this.newGame(); }, 'primary')
+      ),
+      this.status,
+      el('div', { className: 'game' }, this.board.element, this.words)
+    );
+    this.dialog.addEventListener('close', () => { this.page.inert = false; });
+    // Escape closes the dialog, as it would a modal one
+    this.dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        this.dialog.close();
+      }
+    });
     this.newGame();
   }
 
@@ -90,7 +99,9 @@ class WordSearch extends HTMLElement {
       el('p', {}, `${this.topic}, ${this.game.found.size} words`),
       el('div', { className: 'actions' }, again, this.button('Close', () => { this.dialog.close(); }))
     );
-    this.dialog.showModal();
+    // Not modal, which would shut off the whole page around the game as well
+    this.dialog.show();
+    this.page.inert = true;
     again.focus();
   }
 
