@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.0 - 2026-12-20
+
+- On a page with other things on it, the message at the end covers only the game, not the whole page
+- For sites: the game is an element, `<word-search>`, to put straight into a page
+
 ## v0.1.1 - 2026-12-20
 
 - The release includes the license and a screenshot
