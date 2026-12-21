@@ -6,13 +6,14 @@ Find the hidden words, with a choice of topics and sizes.
 
 ## Put it on your site
 
-Unzip the [latest release](https://github.com/dbulk/wordsearch/releases/latest) into a folder on your site and frame it:
+Unzip the [latest release](https://github.com/dbulk/wordsearch/releases/latest) into a folder on your site, load its script, and put the game where you want it:
 
 ```html
-<iframe src="/wordsearch/" title="Word Search" width="100%" height="700"></iframe>
+<script type="module" src="/wordsearch/wordsearch.js"></script>
+<word-search style="height: 700px"></word-search>
 ```
 
-It fits whatever width the frame is, scrolls if the frame is short, and follows the light or dark setting. The chosen topic and size are kept in `localStorage` as `wordsearch:options`.
+It fits whatever width it's given, scrolls if it's short, and follows the light or dark setting. Give it a height. The `index.html` in the folder plays it on a page of its own. The chosen topic and size are kept in `localStorage` as `wordsearch:options`.
 
 ## Development
 

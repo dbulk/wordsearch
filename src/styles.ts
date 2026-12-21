@@ -7,8 +7,15 @@ export default `
   --key: #dfe2e5;
   --accent: #2f6fbd;
   --mark: 78%;
-  --board: max(320px, calc(100vh - 130px)); /* as wide as the window leaves it tall */
+  --board: max(320px, calc(100cqh - 130px)); /* as wide as the box leaves it tall */
+  /* Fills the box it's given, and measures itself by it */
   display: block;
+  position: relative;
+  height: 100%;
+  min-height: 240px;
+  overflow: auto;
+  container-type: size;
+  background: var(--bg);
   color: var(--fg);
   font-family: system-ui, sans-serif;
 }
@@ -87,7 +94,7 @@ line.selection { stroke: var(--accent); opacity: .4; }
 .words li { padding: 2px 9px; border-radius: 12px; overflow-wrap: anywhere; }
 .words .found { background: hsl(var(--hue) 65% var(--mark) / .55); text-decoration: line-through; }
 
-@media (max-width: 700px) {
+@container (max-width: 700px) {
   .page { padding: 10px 8px; }
   h1 { flex-basis: 100%; line-height: 1.2; }
   header label:first-of-type { flex: 1; }
@@ -96,15 +103,23 @@ line.selection { stroke: var(--accent); opacity: .4; }
   .words { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); font-size: 14px; }
 }
 
+/* Over the game only, dimming it, as the page around it stays in use */
 dialog {
-  width: min(320px, calc(100vw - 32px));
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: min(320px, calc(100% - 32px));
+  height: fit-content;
+  max-height: calc(100% - 20px);
+  margin: auto;
+  overflow: auto;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--bg);
   color: var(--fg);
   text-align: center;
 }
-dialog::backdrop { background: rgb(0 0 0 / .45); }
 h2 { margin: 4px 0 8px; font-size: 20px; }
 dialog p { margin: 0 0 18px; }
 .actions { display: flex; gap: 8px; }
