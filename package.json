@@ -1,6 +1,6 @@
 {
   "name": "wordsearch",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Find the hidden words, with a choice of topics and sizes",
   "scripts": {
     "start": "vite",
