@@ -52,7 +52,9 @@ select { max-width: 100%; padding: 0 8px; }
 button:focus-visible, select:focus-visible, .board:focus-visible { outline: 3px solid #4b8fe2; outline-offset: 2px; }
 @media (hover: hover) { button:hover { filter: brightness(.93); } }
 
-.status { margin: 14px 0 10px; font-weight: 600; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 6px; }
+.bar button { height: 30px; }
+.status { margin: 0; font-weight: 600; }
 
 .game { display: grid; grid-template-columns: minmax(0, var(--board)) 210px; justify-content: space-between; align-items: start; gap: 24px; }
 .board {
@@ -122,6 +124,9 @@ dialog {
 }
 h2 { margin: 4px 0 8px; font-size: 20px; }
 dialog p { margin: 0 0 18px; }
+.finished { display: grid; gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; }
+.finished b { display: block; }
+.finished span { display: block; min-height: 1.3em; color: var(--muted); font-size: 14px; line-height: 1.3; }
 .actions { display: flex; gap: 8px; }
 .actions button { flex: 1; }
 `;

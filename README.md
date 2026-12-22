@@ -13,7 +13,25 @@ Unzip the [latest release](https://github.com/dbulk/wordsearch/releases/latest) 
 <word-search style="height: 700px"></word-search>
 ```
 
-It fits whatever width it's given, scrolls if it's short, and follows the light or dark setting. Give it a height. The `index.html` in the folder plays it on a page of its own. The chosen topic and size are kept in `localStorage` as `wordsearch:options`.
+It fits whatever width it's given, scrolls if it's short, and follows the light or dark setting. Give it a height. The `index.html` in the folder plays it on a page of its own. The chosen topic and size are kept in `localStorage` as `wordsearch:options`, and the number of puzzles finished in each size as `wordsearch:finished`.
+
+### Finished puzzles
+
+By itself the game shows only the player's own counts. To compare them with everyone's, set the element's `counts` property to an object that keeps them:
+
+```js
+await customElements.whenDefined('word-search');
+const everyone = { large: { mine: 12, total: 340, players: 25, behind: 20 } }; // and small and medium
+document.querySelector('word-search').counts = {
+  async add (board) { return everyone; }, // this player has finished a puzzle
+  async read () { return everyone; }
+};
+```
+
+- `board` is `'small'`, `'medium'` or `'large'`. `scores.json`, beside the script, lists them.
+- For each board, `mine` is the player's own count, `total` is everyone's added up, `players` is how many there are, and `behind` is how many have finished fewer than this one.
+- The share of players shows once a board has 20 of them. Until then there's only the total.
+- After an error the game shows only the player's own counts.
 
 ## Development
 
