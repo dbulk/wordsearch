@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 - 2026-12-21
 
 - See how many puzzles you've finished in each size, when you finish one or with the new Stats button
 - For sites: set the element's `counts` and players also see how they compare with everyone
