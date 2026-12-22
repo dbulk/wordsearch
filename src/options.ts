@@ -21,7 +21,7 @@ export function loadOptions (): Options {
   let saved: Partial<Options> | null = null;
   try {
     saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-  } catch {}
+  } catch { /* As above */ }
   const topic = saved?.topic ?? '';
   const size = saved?.size ?? '';
   return {
@@ -33,7 +33,7 @@ export function loadOptions (): Options {
 export function saveOptions (options: Options): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(options));
-  } catch {}
+  } catch { /* As above */ }
 }
 
 /** The chosen topic, or any but the last one played when it's left to chance */
