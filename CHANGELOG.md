@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.1 - 2026-12-21
+
+- The game has its own icon for browser tabs and home screens
+
 ## v0.3.0 - 2026-12-21
 
 - See how many puzzles you've finished in each size, when you finish one or with the new Stats button

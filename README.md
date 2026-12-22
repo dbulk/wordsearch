@@ -13,7 +13,7 @@ Unzip the [latest release](https://github.com/dbulk/wordsearch/releases/latest) 
 <word-search style="height: 700px"></word-search>
 ```
 
-It fits whatever width it's given, scrolls if it's short, and follows the light or dark setting. Give it a height. The `index.html` in the folder plays it on a page of its own. The chosen topic and size are kept in `localStorage` as `wordsearch:options`, and the number of puzzles finished in each size as `wordsearch:finished`.
+It fits whatever width it's given, scrolls if it's short, and follows the light or dark setting. Give it a height. The `index.html` in the folder plays it on a page of its own. `icon.svg` and `apple-touch-icon.png` are the game's icons, for your pages to use. The chosen topic and size are kept in `localStorage` as `wordsearch:options`, and the number of puzzles finished in each size as `wordsearch:finished`.
 
 ### Finished puzzles
 
