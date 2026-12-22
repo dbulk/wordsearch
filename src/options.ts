@@ -1,11 +1,13 @@
+import type { BoardName } from './counts.ts';
+import { load, save } from './storage.ts';
 import { topics } from './topics/index.ts';
 
 export const RANDOM_TOPIC = 'Surprise me';
 
-export const sizes: Record<string, { size: number, words: number }> = {
-  Small: { size: 10, words: 8 },
-  Medium: { size: 15, words: 15 },
-  Large: { size: 20, words: 25 }
+export const sizes: Record<string, { size: number, words: number, board: BoardName }> = {
+  Small: { size: 10, words: 8, board: 'small' },
+  Medium: { size: 15, words: 15, board: 'medium' },
+  Large: { size: 20, words: 25, board: 'large' }
 };
 
 export interface Options {
@@ -13,15 +15,9 @@ export interface Options {
   size: string
 }
 
-const KEY = 'wordsearch:options';
-
-// Storage can be unavailable (private browsing, blocked cookies), or hold a topic
-// that has since been renamed. The defaults are fine then.
+// Storage can be empty, or hold a topic that has since been renamed. The defaults are fine then.
 export function loadOptions (): Options {
-  let saved: Partial<Options> | null = null;
-  try {
-    saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-  } catch {}
+  const saved = load('options') as Partial<Options> | null;
   const topic = saved?.topic ?? '';
   const size = saved?.size ?? '';
   return {
@@ -31,9 +27,7 @@ export function loadOptions (): Options {
 }
 
 export function saveOptions (options: Options): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(options));
-  } catch {}
+  save('options', options);
 }
 
 /** The chosen topic, or any but the last one played when it's left to chance */
