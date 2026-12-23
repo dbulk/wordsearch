@@ -40,3 +40,5 @@ document.querySelector('word-search').counts = {
 ## License
 
 [MIT](LICENSE)
+
+The logo's lettering is from Rubik One by Hubert and Fischer, under the SIL Open Font License.
