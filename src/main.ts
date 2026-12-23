@@ -1,11 +1,23 @@
+import { makePuzzle } from './backdrop.ts';
 import { Board } from './board.ts';
 import { boardNames, describeEveryone, describeMine, MyCounts, type BoardName, type Comparisons, type Counts } from './counts.ts';
 import { el } from './dom.ts';
 import { Game } from './game.ts';
+import { LOGO } from './logo.ts';
 import { chooseTopic, loadOptions, RANDOM_TOPIC, saveOptions, sizes, type Options } from './options.ts';
 import { createPuzzle, pickWords, type Cell, type Placement } from './puzzle.ts';
+import { StartScreen } from './start.ts';
 import styles from './styles.ts';
 import { topics } from './topics/index.ts';
+
+const HELP = `Find the words hidden in the letters. They run in any direction, even backwards.
+
+Drag from one end of a word to the other.
+Or use the arrow keys, with Enter at each end.`;
+
+const CREDITS = `Made by Dave Bulkin
+Code under the MIT license
+Logo lettering from Rubik One by Hubert and Fischer`;
 
 class WordSearch extends HTMLElement {
   /** Set by a page that counts everyone's finished puzzles. Without it, there are only the player's own. */
@@ -19,20 +31,35 @@ class WordSearch extends HTMLElement {
   private readonly words = el('ul', { className: 'words', ariaLabel: 'Words to find' });
   private readonly dialog = el('dialog');
   private readonly items = new Map<Placement, HTMLLIElement>();
-  private readonly page = el('div', { className: 'page' });
+  private readonly page = el('div', { className: 'page', hidden: true });
+  private readonly pickers: Array<{ option: keyof Options, select: HTMLSelectElement }> = [];
+  private readonly start = new StartScreen({
+    name: 'Word Search',
+    logo: LOGO,
+    backdrop: makePuzzle(topics.Animals),
+    choices: el('div', { className: 'choices' }, this.topicPicker(), this.sizePicker()),
+    onPlay: () => { this.play(); },
+    pages: {
+      Stats: () => [this.finishedList(boardNames, this.counts?.read())],
+      'How to Play': () => [HELP],
+      Credits: () => [CREDITS]
+    }
+  });
+
 
   constructor () {
     super();
     this.attachShadow({ mode: 'open' }).append(
       el('style', {}, styles),
       this.page,
-      this.dialog
+      this.dialog,
+      this.start.element
     );
     this.page.append(
       el('header', {},
         el('h1', {}, 'Word Search'),
-        this.picker('Topic', [RANDOM_TOPIC, ...Object.keys(topics)], 'topic'),
-        this.picker('Size', Object.keys(sizes), 'size'),
+        this.topicPicker(),
+        this.sizePicker(),
         this.button('New Game', () => { this.newGame(); }, 'primary')
       ),
       el('div', { className: 'bar' }, this.status, this.button('Stats', () => { this.showStats(); })),
@@ -45,7 +72,36 @@ class WordSearch extends HTMLElement {
         this.dialog.close();
       }
     });
+    this.start.element.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        this.start.back();
+      }
+    });
+  }
+
+  connectedCallback (): void {
+    if (this.start.shown) {
+      this.start.show();
+      this.start.focus();
+    }
+  }
+
+  disconnectedCallback (): void {
+    this.start.stop();
+  }
+
+  private play (): void {
+    this.start.hide();
+    this.page.hidden = false;
     this.newGame();
+  }
+
+  private topicPicker (): HTMLLabelElement {
+    return this.picker('Topic', [RANDOM_TOPIC, ...Object.keys(topics)], 'topic');
+  }
+
+  private sizePicker (): HTMLLabelElement {
+    return this.picker('Size', Object.keys(sizes), 'size');
   }
 
   private button (label: string, onClick: () => void, className = ''): HTMLButtonElement {
@@ -54,13 +110,18 @@ class WordSearch extends HTMLElement {
     return button;
   }
 
+  /** Each choice can be made on the start screen and in the game */
   private picker (label: string, choices: string[], option: keyof Options): HTMLLabelElement {
     const select = el('select', {}, ...choices.map((choice) => el('option', {}, choice)));
     select.value = this.options[option];
+    this.pickers.push({ option, select });
     select.addEventListener('change', () => {
       this.options[option] = select.value;
       saveOptions(this.options);
-      this.newGame();
+      this.pickers.filter((other) => other.option === option).forEach((other) => { other.select.value = select.value; });
+      if (!this.start.shown) {
+        this.newGame();
+      }
     });
     return el('label', {}, label, select);
   }

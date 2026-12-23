@@ -18,3 +18,5 @@ export function svg<K extends keyof SVGElementTagNameMap> (
   }
   return node;
 }
+
+export const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
