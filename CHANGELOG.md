@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.0 - 2026-12-22
 
 - The game opens on a start screen, where you choose a topic and size. Stats, how to play and credits open inside it
 
