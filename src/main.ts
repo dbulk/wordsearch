@@ -1,12 +1,11 @@
+import { StartScreen, bylineAttributes, el, hostByline, type Comparisons, type Counts } from '@dbulk/game-shell';
 import { makePuzzle } from './backdrop.ts';
 import { Board } from './board.ts';
-import { boardNames, describeEveryone, describeMine, MyCounts, type BoardName, type Comparisons, type Counts } from './counts.ts';
-import { el } from './dom.ts';
+import { boardNames, describeEveryone, describeMine, MyCounts, type BoardName } from './counts.ts';
 import { Game } from './game.ts';
 import { LOGO } from './logo.ts';
 import { chooseTopic, loadOptions, RANDOM_TOPIC, saveOptions, sizes, type Options } from './options.ts';
 import { createPuzzle, pickWords, type Cell, type Placement } from './puzzle.ts';
-import { StartScreen } from './start.ts';
 import styles from './styles.ts';
 import { topics } from './topics/index.ts';
 
@@ -20,6 +19,7 @@ Code under the MIT license
 Logo lettering from Rubik One by Hubert and Fischer`;
 
 class WordSearch extends HTMLElement {
+  static readonly observedAttributes = bylineAttributes;
   /** Set by a page that counts everyone's finished puzzles. Without it, there are only the player's own. */
   counts: Counts | undefined = undefined;
   private readonly mine = new MyCounts();
@@ -45,7 +45,6 @@ class WordSearch extends HTMLElement {
       Credits: () => [CREDITS]
     }
   });
-
 
   constructor () {
     super();
@@ -88,6 +87,11 @@ class WordSearch extends HTMLElement {
 
   disconnectedCallback (): void {
     this.start.stop();
+  }
+
+  /** A page around the game can say whose site it is, under the game's name */
+  attributeChangedCallback (): void {
+    this.start.setByline(hostByline(this));
   }
 
   private play (): void {

@@ -1,5 +1,5 @@
+import { Scene } from '@dbulk/game-shell';
 import { createPuzzle, pickWords } from './puzzle.ts';
-import { Scene } from './scene.ts';
 
 const SIZE = 14; // cells along the longer side
 const WORDS = 9;

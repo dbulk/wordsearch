@@ -15,6 +15,14 @@ Unzip the [latest release](https://github.com/dbulk/wordsearch/releases/latest) 
 
 It fits whatever width it's given, scrolls if it's short, and follows the light or dark setting. Give it a height. The `index.html` in the folder plays it on a page of its own. `icon.svg` and `apple-touch-icon.png` are the game's icons, for your pages to use. The chosen topic and size are kept in `localStorage` as `wordsearch:options`, and the number of puzzles finished in each size as `wordsearch:finished`.
 
+### Your name or logo
+
+Set `byline`, `byline-logo` or both, and the start screen shows them under the game's name:
+
+```html
+<word-search byline="by Us" byline-logo="/logo.svg"></word-search>
+```
+
 ### Finished puzzles
 
 By itself the game shows only the player's own counts. To compare them with everyone's, set the element's `counts` property to an object that keeps them:
