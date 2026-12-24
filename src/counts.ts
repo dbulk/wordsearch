@@ -1,28 +1,9 @@
-import { load, save } from './storage.ts';
+import type { Comparison } from '@dbulk/game-shell';
+import { store } from './storage.ts';
 
 /** The sizes, as named in scores.json */
 export type BoardName = 'small' | 'medium' | 'large';
 export const boardNames: readonly BoardName[] = ['small', 'medium', 'large'];
-
-/** How a player's finished puzzles compare with everyone's */
-export interface Comparison {
-  /** The player's own, as counted by the page around the game */
-  readonly mine: number
-  /** Everyone's, added up */
-  readonly total: number
-  readonly players: number
-  /** How many players have finished fewer */
-  readonly behind: number
-}
-
-export type Comparisons = Partial<Record<string, Comparison>>;
-
-/** What the page around the game provides if it counts everyone's finished puzzles. Both resolve to every board. */
-export interface Counts {
-  /** A puzzle has been finished */
-  add: (board: string) => Promise<Comparisons>
-  read: () => Promise<Comparisons>
-}
 
 /** With fewer players than this, a share of them says little */
 const ENOUGH_PLAYERS = 20;
@@ -33,7 +14,7 @@ export class MyCounts {
 
   of (board: BoardName): number {
     // Read each time, as the game may be open in another tab. Without storage, what's in memory stands.
-    const saved = load('finished') as Partial<Record<BoardName, unknown>> | null;
+    const saved = store.load('finished') as Partial<Record<BoardName, unknown>> | null;
     const count = saved?.[board];
     if (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0) {
       this.counts[board] = count;
@@ -46,7 +27,7 @@ export class MyCounts {
       this.counts[name] = this.of(name);
     }
     this.counts[board]++;
-    save('finished', this.counts);
+    store.save('finished', this.counts);
   }
 }
 
