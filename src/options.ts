@@ -1,5 +1,5 @@
 import type { BoardName } from './counts.ts';
-import { load, save } from './storage.ts';
+import { store } from './storage.ts';
 import { topics } from './topics/index.ts';
 
 export const RANDOM_TOPIC = 'Surprise me';
@@ -17,7 +17,7 @@ export interface Options {
 
 // Storage can be empty, or hold a topic that has since been renamed. The defaults are fine then.
 export function loadOptions (): Options {
-  const saved = load('options') as Partial<Options> | null;
+  const saved = store.load('options') as Partial<Options> | null;
   const topic = saved?.topic ?? '';
   const size = saved?.size ?? '';
   return {
@@ -27,7 +27,7 @@ export function loadOptions (): Options {
 }
 
 export function saveOptions (options: Options): void {
-  save('options', options);
+  store.save('options', options);
 }
 
 /** The chosen topic, or any but the last one played when it's left to chance */

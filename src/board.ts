@@ -1,4 +1,5 @@
-import { el, svg } from './dom.ts';
+import { el } from '@dbulk/game-shell';
+import { svg } from './dom.ts';
 import { snapToLine } from './game.ts';
 import type { Cell, Puzzle } from './puzzle.ts';
 
