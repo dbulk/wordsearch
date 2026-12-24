@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The board, the words and everything else grow to fill a big screen
+
 ## v0.4.2 - 2026-12-24
 
 - For sites: the screenshot shows only the play, without the title and buttons

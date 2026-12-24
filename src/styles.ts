@@ -4,34 +4,35 @@ const styles = `${baseStyles}${startStyles}
 :host {
   --muted: #5f6468;
   --mark: 78%;
-  --board: max(320px, calc(100cqh - 130px)); /* as wide as the box leaves it tall */
+  --board: max(calc(320 * var(--px)), calc(100cqh - calc(130 * var(--px)))); /* as wide as the box leaves it tall */
 }
 @media (prefers-color-scheme: dark) {
   :host { --muted: #a3a8ac; --mark: 34%; }
 }
-.page { max-width: 960px; margin: 0 auto; padding: 12px; }
-header { flex-wrap: wrap; align-items: end; gap: 8px 12px; }
-h1 { flex: 1 0 auto; margin: 0; font-size: 22px; line-height: 38px; }
-label { display: grid; gap: 3px; color: var(--muted); font-size: 12px; }
+/* As wide as the board and the words beside it */
+.page { max-width: max(var(--board) + 260 * var(--px), 700 * var(--px)); margin: 0 auto; padding: calc(12 * var(--px)); }
+header { flex-wrap: wrap; align-items: end; gap: calc(8 * var(--px)) calc(12 * var(--px)); }
+h1 { flex: 1 0 auto; margin: 0; font-size: calc(22 * var(--px)); line-height: calc(38 * var(--px)); }
+label { display: grid; gap: 3px; color: var(--muted); font-size: calc(12 * var(--px)); }
 select {
-  height: 38px;
+  height: calc(38 * var(--px));
   max-width: 100%;
-  padding: 0 8px;
+  padding: 0 calc(8 * var(--px));
   border: 0;
-  border-radius: 6px;
+  border-radius: calc(6 * var(--px));
   background: var(--key);
   color: var(--fg);
-  font: 600 15px system-ui, sans-serif;
+  font: 600 calc(15 * var(--px)) system-ui, sans-serif;
   cursor: pointer;
   touch-action: manipulation;
 }
 select:focus-visible, .board:focus-visible { outline: 3px solid #4b8fe2; outline-offset: 2px; }
 
-.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 6px; }
-.bar button { min-height: 30px; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: calc(12 * var(--px)); margin: calc(8 * var(--px)) 0 calc(6 * var(--px)); }
+.bar button { min-height: calc(30 * var(--px)); }
 .status { margin: 0; font-weight: 600; }
 
-.game { display: grid; grid-template-columns: minmax(0, var(--board)) 210px; justify-content: space-between; align-items: start; gap: 24px; }
+.game { display: grid; grid-template-columns: minmax(0, var(--board)) calc(210 * var(--px)); justify-content: space-between; align-items: start; gap: calc(24 * var(--px)); }
 
 .board {
   position: relative;
@@ -42,7 +43,7 @@ select:focus-visible, .board:focus-visible { outline: 3px solid #4b8fe2; outline
   aspect-ratio: 1;
   margin: 0 auto;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: calc(10 * var(--px));
   container-type: inline-size;
   cursor: pointer;
   touch-action: none;
@@ -68,27 +69,27 @@ line.found { stroke: hsl(var(--hue) 65% var(--mark)); opacity: .8; }
 .board:focus-visible .cursor { display: inline; }
 line.selection { stroke: var(--accent); opacity: .4; }
 
-.words { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
-.words li { padding: 2px 9px; border-radius: 12px; overflow-wrap: anywhere; }
+.words { display: grid; gap: calc(4 * var(--px)); margin: 0; padding: 0; list-style: none; font-size: calc(15 * var(--px)); }
+.words li { padding: 2px calc(9 * var(--px)); border-radius: calc(12 * var(--px)); overflow-wrap: anywhere; }
 .words .found { background: hsl(var(--hue) 65% var(--mark) / .55); text-decoration: line-through; }
 
 @container (max-width: 700px) {
-  .page { padding: 10px 8px; }
+  .page { padding: calc(10 * var(--px)) calc(8 * var(--px)); }
   h1 { flex-basis: 100%; line-height: 1.2; }
   header label:first-of-type { flex: 1; }
   header label:first-of-type select { width: 100%; }
-  .game { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .words { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); font-size: 14px; }
+  .game { grid-template-columns: minmax(0, 1fr); gap: calc(12 * var(--px)); }
+  .words { grid-template-columns: repeat(auto-fill, minmax(calc(140 * var(--px)), 1fr)); font-size: calc(14 * var(--px)); }
 }
 
 .start { --key: color-mix(in srgb, var(--fg) 14%, var(--bg)); --veil: color-mix(in srgb, var(--bg) 88%, transparent); }
-.start .byline p { padding: 2px 10px; border-radius: 6px; background: var(--bg); opacity: 1; } /* over the letters */
+.start .byline p { padding: 2px calc(10 * var(--px)); border-radius: calc(6 * var(--px)); background: var(--bg); opacity: 1; } /* over the letters */
 .start h1 svg { position: static; width: min(80cqw, 84cqh); height: auto; }
 .under label { text-align: left; }
-.under select { height: 44px; }
+.under select { height: calc(44 * var(--px)); }
 @container (max-height: 400px) {
   .under label { display: flex; align-items: center; }
-  .under select { height: 36px; }
+  .under select { height: calc(36 * var(--px)); }
 }
 
 /* Over the game only, dimming it, as the page around it stays in use */
@@ -96,24 +97,24 @@ dialog {
   position: absolute;
   inset: 0;
   z-index: 1;
-  width: min(320px, calc(100% - 32px));
+  width: min(calc(320 * var(--px)), calc(100% - calc(32 * var(--px))));
   height: fit-content;
-  max-height: calc(100% - 20px);
+  max-height: calc(100% - calc(20 * var(--px)));
   margin: auto;
   overflow: auto;
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: calc(12 * var(--px));
   background: var(--bg);
   color: var(--fg);
   text-align: center;
 }
-h2 { margin: 4px 0 8px; font-size: 20px; }
-dialog p { margin: 0 0 18px; }
-.finished { display: grid; gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; }
+h2 { margin: calc(4 * var(--px)) 0 calc(8 * var(--px)); font-size: calc(20 * var(--px)); }
+dialog p { margin: 0 0 calc(18 * var(--px)); }
+.finished { display: grid; gap: calc(12 * var(--px)); margin: 0 0 calc(18 * var(--px)); padding: 0; list-style: none; }
 .finished b { display: block; }
-.finished span { display: block; min-height: 1.3em; color: var(--muted); font-size: 14px; line-height: 1.3; }
-.actions { display: flex; gap: 8px; }
+.finished span { display: block; min-height: 1.3em; color: var(--muted); font-size: calc(14 * var(--px)); line-height: 1.3; }
+.actions { display: flex; gap: calc(8 * var(--px)); }
 .actions button { flex: 1; }
 `;
 export default styles;
