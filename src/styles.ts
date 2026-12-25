@@ -28,9 +28,9 @@ select {
 }
 select:focus-visible, .board:focus-visible { outline: 3px solid #4b8fe2; outline-offset: 2px; }
 
-.bar { display: flex; align-items: center; justify-content: space-between; gap: calc(12 * var(--px)); margin: calc(8 * var(--px)) 0 calc(6 * var(--px)); }
+.bar { display: flex; align-items: center; gap: calc(8 * var(--px)); margin: calc(8 * var(--px)) 0 calc(6 * var(--px)); }
 .bar button { min-height: calc(30 * var(--px)); }
-.status { margin: 0; font-weight: 600; }
+.status { flex: 1; margin: 0; font-weight: 600; }
 
 .game { display: grid; grid-template-columns: minmax(0, var(--board)) calc(210 * var(--px)); justify-content: space-between; align-items: start; gap: calc(24 * var(--px)); }
 
@@ -75,11 +75,38 @@ line.selection { stroke: var(--accent); opacity: .4; }
 
 @container (max-width: 700px) {
   .page { padding: calc(10 * var(--px)) calc(8 * var(--px)); }
-  h1 { flex-basis: 100%; line-height: 1.2; }
+  h1 { display: none; } /* the start screen has it */
+  .start h1 { display: block; }
+  header { flex-wrap: nowrap; gap: 8px; }
+  header label { min-width: 0; }
   header label:first-of-type { flex: 1; }
   header label:first-of-type select { width: 100%; }
   .game { grid-template-columns: minmax(0, 1fr); gap: calc(12 * var(--px)); }
-  .words { grid-template-columns: repeat(auto-fill, minmax(calc(140 * var(--px)), 1fr)); font-size: calc(14 * var(--px)); }
+  .words { grid-template-columns: repeat(auto-fill, minmax(calc(110 * var(--px)), 1fr)); gap: 2px 4px; font-size: calc(13 * var(--px)); }
+  .words li { padding: 1px 6px; }
+}
+
+/* On a phone held sideways, the board gets the whole height, with everything else beside it */
+@container (orientation: landscape) and (max-height: 500px) {
+  .page {
+    --board: calc(100cqh - 16px);
+    display: grid;
+    grid-template: auto auto 1fr / var(--board) minmax(0, 1fr);
+    gap: 4px 16px;
+    height: 100cqh;
+    max-width: 960px;
+    padding: 8px;
+  }
+  .page > header { grid-area: 1 / 2; flex-wrap: nowrap; gap: 8px; }
+  .page > header h1 { display: none; }
+  header label { min-width: 0; }
+  header label:first-of-type { flex: 1; }
+  header label:first-of-type select { width: 100%; }
+  .bar { grid-area: 2 / 2; margin: 4px 0 0; }
+  .game { display: contents; }
+  .board { grid-area: 1 / 1 / 4 / 2; }
+  .words { grid-area: 3 / 2; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); align-content: start; gap: 2px 4px; min-height: 0; overflow: auto; font-size: 13px; }
+  .words li { padding: 1px 6px; }
 }
 
 .start { --key: color-mix(in srgb, var(--fg) 14%, var(--bg)); --veil: color-mix(in srgb, var(--bg) 88%, transparent); }

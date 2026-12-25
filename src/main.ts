@@ -38,7 +38,8 @@ class WordSearch extends HTMLElement {
     logo: LOGO,
     backdrop: makePuzzle(topics.Animals),
     choices: el('div', { className: 'choices' }, this.topicPicker(), this.sizePicker()),
-    onPlay: () => { this.play(); },
+    onPlay: () => { this.play(true); },
+    onResume: () => { this.play(false); },
     pages: {
       Stats: () => [this.finishedList(boardNames, this.counts?.read())],
       'How to Play': () => [HELP],
@@ -61,7 +62,9 @@ class WordSearch extends HTMLElement {
         this.sizePicker(),
         this.button('New Game', () => { this.newGame(); }, 'primary')
       ),
-      el('div', { className: 'bar' }, this.status, this.button('Stats', () => { this.showStats(); })),
+      el('div', { className: 'bar' }, this.status,
+        this.button('Menu', () => { this.showStart(); }),
+        this.button('Stats', () => { this.showStats(); })),
       el('div', { className: 'game' }, this.board.element, this.words)
     );
     this.dialog.addEventListener('close', () => { this.page.inert = false; });
@@ -94,10 +97,19 @@ class WordSearch extends HTMLElement {
     this.start.setByline(hostByline(this));
   }
 
-  private play (): void {
+  private play (fresh: boolean): void {
     this.start.hide();
     this.page.hidden = false;
-    this.newGame();
+    if (fresh) {
+      this.newGame();
+    }
+  }
+
+  /** Leaves the puzzle there is, which can be resumed */
+  private showStart (): void {
+    this.page.hidden = true;
+    this.start.show(!this.game.won);
+    this.start.focus();
   }
 
   private topicPicker (): HTMLLabelElement {
