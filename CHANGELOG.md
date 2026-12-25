@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.5.1 - 2026-12-24
 
 - On a phone, there's more room for the board and words. Held sideways, the board takes the whole height, with the words beside it
 - Menu goes back to the start screen, where you can resume
