@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.0 - 2026-12-29
+
+- Credits links to the game's code, its license and what it's made with, each in a new tab
+- For sites: your logo goes on the credits page, with `credits-logo` and `credits-logo-dark`. `byline-logo` and `byline-logo-dark` are gone
+
 ## v0.5.1 - 2026-12-24
 
 - On a phone, there's more room for the board and words. Held sideways, the board takes the whole height, with the words beside it

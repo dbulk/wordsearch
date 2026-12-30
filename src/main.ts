@@ -1,4 +1,4 @@
-import { StartScreen, bylineAttributes, el, hostByline, type Comparisons, type Counts } from '@dbulk/game-shell';
+import { StartScreen, bylineAttributes, el, hostByline, hostLogo, link, type Comparisons, type Content, type Counts } from '@dbulk/game-shell';
 import { makePuzzle } from './backdrop.ts';
 import { Board } from './board.ts';
 import { boardNames, describeEveryone, describeMine, MyCounts, type BoardName } from './counts.ts';
@@ -14,9 +14,13 @@ const HELP = `Find the words hidden in the letters. They run in any direction, e
 Drag from one end of a word to the other.
 Or use the arrow keys, with Enter at each end.`;
 
-const CREDITS = `Made by Dave Bulkin
-Code under the MIT license
-Logo lettering from Rubik One by Hubert and Fischer`;
+const REPO = 'https://github.com/dbulk/wordsearch';
+
+const credits = (): Content => [
+  el('p', {}, 'Made by ', link('Dave Bulkin', 'https://dave.bulkin.net'),
+    '\nCode on ', link('GitHub', REPO), ', under the ', link('MIT license', `${REPO}/blob/main/LICENSE`),
+    '\nLogo lettering from ', link('Rubik One', 'https://github.com/google/fonts/tree/main/ofl/rubikone'), ' by Hubert and Fischer')
+];
 
 class WordSearch extends HTMLElement {
   static readonly observedAttributes = bylineAttributes;
@@ -43,7 +47,7 @@ class WordSearch extends HTMLElement {
     pages: {
       Stats: () => [this.finishedList(boardNames, this.counts?.read())],
       'How to Play': () => [HELP],
-      Credits: () => [CREDITS]
+      Credits: () => [...hostLogo(this), ...credits()]
     }
   });
 
